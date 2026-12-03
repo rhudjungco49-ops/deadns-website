@@ -151,6 +151,24 @@ nav button:hover,nav button.sel{color:#ece8e0}
 #onl{position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:200;pointer-events:none;font:11px/12px "Courier New",monospace;letter-spacing:.14em;color:#8d877c;text-shadow:0 1px 3px #000;white-space:nowrap;opacity:.85}
 #onl i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#5fae6a;margin-right:7px;vertical-align:1px;box-shadow:0 0 6px #5fae6a}
 #onl.off i{background:#8d877c;box-shadow:none}
+
+#auth{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000;color:#cfc9bd;padding:16px;overflow:auto;letter-spacing:.06em;font-family:"SimSun","Noto Serif CJK SC","Courier New",monospace;transition:opacity 1.5s}
+#auth.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity 1.5s,visibility 0s 1.5s}
+#af{width:min(100%,340px);display:grid;gap:12px;text-align:center}
+#af b{font-weight:400;font-size:clamp(26px,6vw,40px);letter-spacing:.3em;color:#a52a2a}
+#am{font-size:13px;opacity:.6;letter-spacing:.12em}
+#af input{width:100%;background:#0c0b0a;border:1px solid #6d6860;color:#cfc9bd;font:inherit;font-size:16px;padding:12px;min-height:46px;outline:none;text-align:center}
+#af input:focus{border-color:#a52a2a}
+#af input[hidden]{display:none}
+#aerr{min-height:1.3em;font-size:13px;color:#c24a4a}
+#af button{font:inherit;font-size:15px;min-height:44px;cursor:pointer;background:none;border:1px solid #6d6860;color:#cfc9bd;letter-spacing:.1em}
+#af button:hover{background:#2a2825}
+#ago{background:#8a1c1c!important;border-color:#a52a2a!important;color:#fff!important}
+#af .lk{border:0;min-height:36px;font-size:13px;opacity:.7;text-decoration:underline}
+.upl{text-align:left;font-size:max(12px,1.5cqw);line-height:1.6;letter-spacing:.04em;max-height:34cqw;overflow:auto;padding-right:1cqw;margin-top:1.2cqw}.upl h4{font-weight:400;color:#a52a2a;letter-spacing:.14em;margin-top:1.2cqw}.upl h4:first-child{margin-top:0}.upl ul{list-style:none;padding:0}.upl li::before{content:"\2022  ";opacity:.5}
+#acct{position:absolute;right:2.2%;top:2.6%;z-index:6;font-size:clamp(11px,1.3cqw,16px);color:#3d3a36;letter-spacing:.06em;opacity:0;pointer-events:none;transition:opacity 2s}
+#stage.on #acct{opacity:.95;pointer-events:auto}
+#acct button{background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer;margin-left:.8em;padding:0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="brush"><feTurbulence baseFrequency=".03 .35" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter></svg>
 <div id="wrap"><div id="stage">
@@ -159,16 +177,28 @@ nav button:hover,nav button.sel{color:#ece8e0}
 <nav aria-label="Main menu">
 <button style="top:51.2%" data-a="new">New Game</button>
 <button style="top:57.9%" data-a="cont">Continue</button>
-<button style="top:63.9%" data-a="set">Settings</button>
-<button style="top:69.9%" data-a="cred">Credits</button>
-<button style="top:75.9%" data-a="exit">Exit</button>
+<button style="top:63.9%" data-a="multi">Multiplayer</button>
+<button style="top:69.9%" data-a="set">Settings</button>
+<button style="top:75.9%" data-a="upd">Updates</button>
+<button style="top:81.9%" data-a="cred">Credits</button>
+<button style="top:87.9%" data-a="exit">Exit</button>
 </nav>
 <div id="tag">created by KuyaRhud</div>
+<div id="acct"><span id="an"></span><button id="alo" type="button">Log out</button></div>
 <div id="vig"></div><div id="grain"></div>
 <div class="ov" id="modal"><div><div id="mt"></div><button id="mc">Back</button></div></div>
 <div class="ov" id="story"><div id="sl"></div></div>
 <div class="ov" id="start"><div><b>Click to begin</b><small>Headphones recommended</small></div></div>
 </div></div>
+<div id="auth" class="hide"><form id="af" autocomplete="on" novalidate>
+<b>UNSEEN</b><div id="am"></div>
+<input id="au" placeholder="Username" autocomplete="username" maxlength="16" autocapitalize="none" spellcheck="false">
+<input id="ap" type="password" placeholder="Password" autocomplete="current-password" maxlength="64">
+<input id="ap2" type="password" placeholder="Confirm password" autocomplete="new-password" maxlength="64" hidden>
+<div id="aerr" role="alert"></div>
+<button id="ago" type="submit">Log in</button>
+<button id="asw" class="lk" type="button"></button><button id="agu" class="lk" type="button">Play as guest</button>
+</form></div>
 <div id="dev" hidden>
 <canvas id="dc"></canvas>
 <div id="dtop"><button id="dback">Back</button><button class="chr on" data-c="0">Lee</button><button class="chr" data-c="1">Daniel</button><button id="dpb">Controls</button></div>
@@ -218,15 +248,24 @@ async function lines(arr,gap=2600){const box=$('#sl');box.innerHTML='';for(const
 async function act(a){
  if(!ready)return;blip(70,.5,.2);
  if(a=='new'){ready=false;await chapter1();await hallway();ready=true;window.dispatchEvent(new Event('unseen:ch1end'))}
- else if(a=='cont')modal('No saved game found.');
- else if(a=='set'){modal('Sound: <b id="sv" style="cursor:pointer;text-decoration:underline">'+(muted?'Off':'On')+'</b><small>Click to toggle</small><small>Now playing: '+TR[ti][1]+'</small><button id="dv" style="border-style:dashed;margin-top:1.6cqw">Developers only: character test</button>');$('#sv').onclick=e=>{muted=!muted;master.gain.value=muted?0:.6;if(mus)mus.muted=muted;e.target.textContent=muted?'Off':'On'};$('#dv').onclick=openDev}
- else if(a=='cred')modal('UNSEEN<br>created by KuyaRhud');
+ else if(a=='cont'){const p=getProg();modal(p&&p.ch1?'WELCOME BACK, '+UA.name.toUpperCase()+'<small>Last played: Chapter 1 &middot; '+new Date(p.t).toLocaleDateString()+'</small>':'No saved game found.'+(UA&&UA.guest?'<small>Log in to keep your progress.</small>':''))}
+ else if(a=='set'){modal('Sound: <b id="sv" style="cursor:pointer;text-decoration:underline">'+(muted?'Off':'On')+'</b><small>Click to toggle</small><small>Now playing: '+TR[ti][1]+'</small><button id="dv" style="border-style:dashed;margin-top:1.6cqw">Developers only: character test</button>');$('#sv').onclick=e=>{muted=!muted;master.gain.value=muted?0:.6;if(mus)mus.muted=muted;e.target.textContent=muted?'Off':'On'};$('#dv').onclick=()=>{
+  const dvb=$('#dv');dvb.style.display='none';
+  const w=document.createElement('div');w.style.cssText='margin-top:1.6cqw';
+  w.innerHTML='<small style="margin:0 0 .8cqw">Developer passcode</small><input id="dpass" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="background:#0c0b0a;border:1px solid #6d6860;color:#cfc9bd;font:inherit;font-size:max(16px,1.6cqw);letter-spacing:.3em;text-align:center;padding:.5cqw 1cqw;width:12em;outline:none"> <button id="dgo" style="margin-top:0;font-size:max(14px,1.4cqw)">Unlock</button><small id="dmsg" style="color:#a52a2a;opacity:1;min-height:1.2em"></small>';
+  dvb.after(w);const inp=$('#dpass');inp.focus();
+  const go=()=>{if(btoa(inp.value.trim())==='MjYyNzAz'){w.remove();dvb.style.display='';openDev()}else{$('#dmsg').textContent='Wrong passcode.';inp.value='';inp.focus();blip(90,.3,.15,'sawtooth')}};
+  $('#dgo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+ }}
+ else if(a=='multi')modal('MULTIPLAYER<small>Coming soon.</small><small>Online play is still being built &mdash; stay tuned.</small>');
+ else if(a=='upd')modal(updatesHTML());
+  else if(a=='cred')modal('UNSEEN<br>created by KuyaRhud');
  else{ready=false;const s=$('#story');s.classList.remove('hide');await sleep(1600);await lines(['Thank you for playing.'],1800);s.classList.add('hide');ready=true}
 }
 $('#start').onclick=async()=>{
  audio();startMusic();$('#start').classList.add('hide');const s=$('#story');
  await sleep(1500);await lines(['KuyaRhud','presents'],2200);await sleep(600);
- s.classList.add('hide');st.classList.add('on');cycle();tickT=setInterval(tick,1000);
+ s.classList.add('hide');await authGate();st.classList.add('on');cycle();tickT=setInterval(tick,1000);
  await sleep(3200);btns.forEach((b,i)=>setTimeout(()=>b.classList.add('show'),i*350));pick(0);
  await sleep(2000);$('#tag').classList.add('show');ready=true;
 };
@@ -1549,5 +1588,79 @@ window.onGymDoor=async()=>{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
  addEventListener('pagehide',()=>{try{fetch(base+'/'+id+'.json',{method:'DELETE',keepalive:true})}catch(e){}});
 })();
+</script>
+<script>
+/* ---- Accounts ----
+   Paste your Firebase Web API key below (Firebase console > Project settings > General > Web API Key) to turn on ONLINE accounts.
+   While FB_KEY is empty the game falls back to accounts stored only on this device. */
+const FB_KEY='';
+const FB_DB='https://unseenproject-dce80-default-rtdb.asia-southeast1.firebasedatabase.app';
+const ONLINE=!!FB_KEY,AK='unseen_accounts',SK='unseen_session',memS={};let UA=null,amode='in';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return memS[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){memS[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){delete memS[k]}}};
+const mail=n=>n.toLowerCase()+'@unseen-game.app';
+const ERR={EMAIL_EXISTS:'That username is taken.',INVALID_LOGIN_CREDENTIALS:'Wrong username or password.',EMAIL_NOT_FOUND:'Wrong username or password.',INVALID_PASSWORD:'Wrong username or password.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many attempts. Try again later.',OPERATION_NOT_ALLOWED:'Email/Password sign-in is not enabled in Firebase.',WEAK_PASSWORD:'Password is too weak.'};
+async function fb(url,body,method='POST'){
+  let r;try{r=await fetch(url,{method,headers:{'Content-Type':body&&typeof body=='string'?'application/x-www-form-urlencoded':'application/json'},body:body?(typeof body=='string'?body:JSON.stringify(body)):undefined})}catch(e){throw new Error('NETWORK')}
+  const j=await r.json().catch(()=>null);if(!r.ok){const m=((j&&j.error&&(j.error.message||j.error))||'ERR')+'';throw new Error(m.split(' ')[0])}return j}
+const idt=()=>UA&&UA.t0&&Date.now()-UA.t0>3000*1000?refresh().then(()=>UA.idt):Promise.resolve(UA&&UA.idt);
+async function refresh(){const j=await fb('https://securetoken.googleapis.com/v1/token?key='+FB_KEY,'grant_type=refresh_token&refresh_token='+encodeURIComponent(UA.rt));UA.idt=j.id_token;UA.rt=j.refresh_token;UA.t0=Date.now();ls.set(SK,JSON.stringify({uid:UA.uid,name:UA.name,rt:UA.rt}))}
+async function pullSave(){try{UA.save=await fb(FB_DB+'/users/'+UA.uid+'/save.json?auth='+await idt(),null,'GET')}catch(e){}}
+/* local (device-only) fallback */
+const accts=()=>{try{return JSON.parse(ls.get(AK)||'{}')}catch(e){return{}}},putAccts=o=>ls.set(AK,JSON.stringify(o));
+const b64=u=>btoa(String.fromCharCode(...u));
+async function hashPw(pw,salt){
+  if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},k,256)))}
+  let h=5381;const s=salt+pw;for(let r=0;r<2000;r++)for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'x'+h}
+function setUser(u){UA=u;$('#an').textContent=u.guest?'Guest':u.name;$('#alo').textContent=u.guest?'Log in':'Log out'}
+$('#alo').onclick=()=>{ls.del(SK);location.reload()};
+const getProg=()=>UA&&!UA.guest?(ONLINE?UA.save:(accts()[UA.key]||{}).save):null;
+async function saveProg(p){
+  if(!UA||UA.guest)return;
+  if(!ONLINE){const a=accts(),r=a[UA.key];if(r){r.save=Object.assign(r.save||{},p,{t:Date.now()});putAccts(a)}return}
+  UA.save=Object.assign(UA.save||{},p,{t:Date.now()});
+  try{await fb(FB_DB+'/users/'+UA.uid+'/save.json?auth='+await idt(),UA.save,'PUT')}catch(e){}}
+addEventListener('unseen:ch1end',()=>saveProg({ch1:1}));
+function setMode(m){amode=m;const i=m=='in';$('#ap2').hidden=i;$('#ap').autocomplete=i?'current-password':'new-password';$('#ago').textContent=i?'Log in':'Create account';$('#asw').textContent=i?'Create account':'I already have an account';$('#am').textContent=i?'Log in to save your progress':'Choose a username and password';$('#aerr').textContent=''}
+async function signIn(mode,n,p){
+  if(!ONLINE){const key=n.toLowerCase(),all=accts();
+    if(mode=='up'){if(all[key])throw new Error('EMAIL_EXISTS');const salt=b64(crypto.getRandomValues(new Uint8Array(16)));all[key]={name:n,salt,hash:await hashPw(p,salt),created:Date.now()};putAccts(all)}
+    else{const r=all[key];if(!r||r.hash!==await hashPw(p,r.salt))throw new Error('INVALID_LOGIN_CREDENTIALS')}
+    ls.set(SK,JSON.stringify({key}));return{name:all[key].name,key}}
+  const base='https://identitytoolkit.googleapis.com/v1/accounts:',q='?key='+FB_KEY,body={email:mail(n),password:p,returnSecureToken:true};
+  let j;if(mode=='up'){j=await fb(base+'signUp'+q,body);await fb(base+'update'+q,{idToken:j.idToken,displayName:n,returnSecureToken:false});j.displayName=n}
+  else j=await fb(base+'signInWithPassword'+q,body);
+  const u={name:j.displayName||n,uid:j.localId,idt:j.idToken,rt:j.refreshToken,t0:Date.now()};
+  ls.set(SK,JSON.stringify({uid:u.uid,name:u.name,rt:u.rt}));return u}
+async function restore(){
+  let s;try{s=JSON.parse(ls.get(SK)||'null')}catch(e){}if(!s)return false;
+  if(!ONLINE){const r=accts()[s.key];if(!r)return false;setUser({name:r.name,key:s.key});return true}
+  if(!s.rt)return false;UA={name:s.name,uid:s.uid,rt:s.rt};
+  try{await refresh();setUser(UA);await pullSave();return true}
+  catch(e){if(e.message=='NETWORK'){setUser({name:s.name,uid:s.uid,rt:s.rt});return true}UA=null;ls.del(SK);return false}}
+function authGate(){return new Promise(async res=>{
+  if(await restore())return res();
+  const box=$('#auth'),fail=m=>{$('#aerr').textContent=m;blip(90,.3,.15,'sawtooth')},done=()=>{box.classList.add('hide');res()};
+  box.classList.remove('hide');setMode('in');setTimeout(()=>$('#au').focus(),400);
+  $('#asw').onclick=()=>setMode(amode=='in'?'up':'in');
+  $('#agu').onclick=()=>{setUser({name:'Guest',guest:true});done()};
+  let busy=false;
+  $('#af').onsubmit=async e=>{e.preventDefault();if(busy)return;
+    const n=$('#au').value.trim(),p=$('#ap').value;$('#aerr').textContent='';
+    if(!/^[A-Za-z0-9_]{3,16}$/.test(n))return fail('Username: 3-16 letters, numbers or _');
+    if(p.length<6)return fail('Password must be at least 6 characters.');
+    if(amode=='up'&&p!==$('#ap2').value)return fail("Passwords don't match.");
+    busy=true;$('#ago').disabled=true;
+    try{const u=await signIn(amode,n,p);setUser(u);if(ONLINE)await pullSave();done()}
+    catch(er){fail(er.message=='NETWORK'?"Can't reach the server. Check your connection.":ERR[er.message]||'Something went wrong ('+er.message+').')}
+    busy=false;$('#ago').disabled=false};
+})}
+/* ---- Updates list: edit this to change what the Updates button shows (newest first) ---- */
+const UPDATES=[
+ {v:'v17',d:'Dec 4, 2026',n:['Added this Updates button.']},
+ {v:'v16',d:'Dec 4, 2026',n:['Online accounts: create an account or log in, or play as a guest.','Chapter 1 progress is saved to your account, and Continue shows it.']},
+ {v:'Earlier',d:'',n:['Chapter 1: the school hallway, infirmary and gymnasium.','Online players counter on screen.']}
+];
+function updatesHTML(){return 'UPDATES<div class="upl">'+UPDATES.map(u=>'<h4>'+u.v+(u.d?' &middot; '+u.d:'')+'</h4><ul>'+u.n.map(t=>'<li>'+t+'</li>').join('')+'</ul>').join('')+'</div>'}
 </script>
 </body></html>
