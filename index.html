@@ -1526,7 +1526,7 @@ window.onGymDoor=async()=>{
    Shows how many people have the game open right now. It needs a free Firebase Realtime Database:
    paste its URL below (looks like https://your-project-default-rtdb.firebaseio.com). With it empty the counter just shows "1" (you). */
 (()=>{
- const DB_URL='';                       // <-- paste your Firebase Realtime Database URL here
+ const DB_URL='https://unseenproject-dce80-default-rtdb.asia-southeast1.firebasedatabase.app';                       // <-- paste your Firebase Realtime Database URL here
  const PATH='unseen_players',BEAT=20000,LIVE=50000;
  const el=document.getElementById('onl'),num=document.getElementById('onlN');
  const show=n=>{num.textContent=n+(n===1?' player online':' players online')};
