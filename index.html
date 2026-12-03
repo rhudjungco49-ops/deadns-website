@@ -1537,13 +1537,13 @@ window.onGymDoor=async()=>{
  if(!id){id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{sessionStorage.setItem('unseenPid',id)}catch(e){}}
  async function beat(){
   try{
-   await fetch(base+'/'+id+'.json',{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})});   // server clock, so phones with wrong time don't matter
-   const r=await fetch(base+'.json'),all=await r.json()||{};
+   const pr=await fetch(base+'/'+id+'.json',{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})});if(!pr.ok)throw new Error('write '+pr.status+' '+(await pr.text()).slice(0,60));   // server clock, so phones with wrong time don't matter
+   const r=await fetch(base+'.json');if(!r.ok)throw new Error('read '+r.status+' '+(await r.text()).slice(0,60));const all=await r.json()||{};
    const ts=Object.values(all).filter(v=>typeof v==='number'),newest=Math.max(...ts);
    const live=ts.filter(v=>newest-v<LIVE).length;
    Object.entries(all).filter(([k,v])=>typeof v==='number'&&newest-v>LIVE*3).slice(0,5).forEach(([k])=>fetch(base+'/'+k+'.json',{method:'DELETE'}).catch(()=>{}));
    show(Math.max(1,live));el.classList.remove('off');
-  }catch(e){el.classList.add('off')}
+  }catch(e){el.classList.add('off');num.textContent='1 player online [DEBUG: '+(e&&e.message||e)+']'}
  }
  beat();setInterval(()=>{if(!document.hidden)beat()},BEAT);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
