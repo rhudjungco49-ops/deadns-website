@@ -408,10 +408,16 @@ async function act(a){
  else if(a=='set'){backTo=null;modal('Sound: <b id="sv" style="cursor:pointer;text-decoration:underline">'+(muted?'Off':'On')+'</b><small>Click to toggle</small><small>Now playing: '+TR[ti][1]+'</small><button id="dv" style="border-style:dashed;margin-top:1.6cqw">Developers only: character test</button>');$('#sv').onclick=e=>{muted=!muted;master.gain.value=muted?0:.6;if(mus)mus.muted=muted;e.target.textContent=muted?'Off':'On'};$('#dv').onclick=()=>{
   const dvb=$('#dv');dvb.style.display='none';
   const w=document.createElement('div');w.style.cssText='margin-top:1.6cqw';
-  w.innerHTML='<small style="margin:0 0 .8cqw">Developer passcode</small><input id="dpass" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="background:#0c0b0a;border:1px solid #6d6860;color:#cfc9bd;font:inherit;font-size:max(16px,1.6cqw);letter-spacing:.3em;text-align:center;padding:.5cqw 1cqw;width:12em;outline:none"> <button id="dgo" style="margin-top:0;font-size:max(14px,1.4cqw)">Unlock</button><small id="dmsg" style="color:#a52a2a;opacity:1;min-height:1.2em"></small>';
-  dvb.after(w);const inp=$('#dpass');inp.focus();
-  const go=()=>{if(btoa(inp.value.trim())==='MjYyNzAz'){w.remove();dvb.style.display='';openDev()}else{$('#dmsg').textContent='Wrong passcode.';inp.value='';inp.focus();blip(90,.3,.15,'sawtooth')}};
-  $('#dgo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  const fs='background:#0c0b0a;border:1px solid #6d6860;color:#cfc9bd;font:inherit;font-size:max(16px,1.6cqw);padding:.5cqw 1cqw;width:14em;outline:none;display:block;margin:.4cqw auto';
+  w.innerHTML='<small style="margin:0 0 .8cqw">Admin login</small><input id="dem" type="email" autocomplete="username" placeholder="Admin email" maxlength="80" style="'+fs+'"><input id="dpass" type="password" autocomplete="current-password" placeholder="Password" maxlength="64" style="'+fs+'"><button id="dgo" style="margin-top:.8cqw;font-size:max(14px,1.4cqw)">Log in</button><small id="dmsg" style="color:#a52a2a;opacity:1;min-height:1.2em"></small>';
+  dvb.after(w);const inp=$('#dpass'),em=$('#dem');em.focus();['keydown','keyup','keypress'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  let gob=false;
+  const go=async()=>{if(gob)return;const e1=em.value.trim(),p1=inp.value;if(!e1||!p1){$('#dmsg').textContent='Enter admin email and password.';return}
+   gob=true;$('#dgo').disabled=true;$('#dmsg').textContent='';
+   try{await admLogin(e1,p1);w.remove();dvb.style.display='';openDev()}
+   catch(er){inp.value='';$('#dmsg').textContent=er.message=='NOKEY'?'Admin login is not set up yet (add your Firebase Web API key to ADMIN_KEY).':er.message=='NETWORK'?"Can't reach the server.":ERR[er.message]||'Login failed ('+er.message+').';blip(90,.3,.15,'sawtooth')}
+   gob=false;$('#dgo').disabled=false};
+  $('#dgo').onclick=go;[em,inp].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}});
  }}
  else if(a=='multi')modal('MULTIPLAYER<small>Coming soon.</small><small>Online play is still being built &mdash; stay tuned.</small>');
  else if(a=='fb')feedbackMenu();
@@ -438,7 +444,7 @@ sprs[0].src='data:image/webp;base64,UklGRjatAwBXRUJQVlA4WAoAAAAQAAAA3w4AjAEAQUxQ
 const dev=$('#dev'),dc=$('#dc'),cx=dc.getContext('2d'),bgI=document.querySelector('.sc[data-i="1"]');
 const D={c:0,x:500,d:.5,face:1,fr:0,t:0,jx:0,jy:0,keys:{},raf:0,last:0,W:3600,shown:-1};
 function openDev(){dev.hidden=false;ready=false;D.last=performance.now();if(mus)mus.volume=.25;D.raf=requestAnimationFrame(loop)}
-function closeDev(){dev.hidden=true;cancelAnimationFrame(D.raf);D.keys={};D.jx=D.jy=0;$('#knob').style.transform='none';if(mus)mus.volume=.55}
+function closeDev(){admLogout();dev.hidden=true;cancelAnimationFrame(D.raf);D.keys={};D.jx=D.jy=0;$('#knob').style.transform='none';if(mus)mus.volume=.55}
 $('#dback').onclick=closeDev;
 document.querySelectorAll('.chr').forEach(b=>b.onclick=()=>{D.c=+b.dataset.c;document.querySelectorAll('.chr').forEach(x=>x.classList.toggle('on',x==b))});
 $('#dpb').onclick=()=>$('#dpanel').classList.toggle('min');
@@ -1803,6 +1809,23 @@ async function fb(url,body,method='POST'){
 const idt=()=>UA&&UA.t0&&Date.now()-UA.t0>3000*1000?refresh().then(()=>UA.idt):Promise.resolve(UA&&UA.idt);
 async function refresh(){const j=await fb('https://securetoken.googleapis.com/v1/token?key='+FB_KEY,'grant_type=refresh_token&refresh_token='+encodeURIComponent(UA.rt));UA.idt=j.id_token;UA.rt=j.refresh_token;UA.t0=Date.now();ls.set(SK,JSON.stringify({uid:UA.uid,name:UA.name,rt:UA.rt}))}
 async function pullSave(){try{UA.save=await fb(FB_DB+'/users/'+UA.uid+'/save.json?auth='+await idt(),null,'GET')}catch(e){}}
+/* ---- Admin login (real Firebase Auth) ----
+   Admin = a Firebase Authentication user you create by hand (Firebase console > Authentication > Add user).
+   The Firebase Security Rules (firebase-rules.json) only let that user's UID read the player log / feedback or delete / ban.
+   ADMIN_KEY = your Firebase Web API key (same one as FB_KEY). Leave FB_KEY empty if you don't want online player accounts yet. */
+const ADMIN_KEY='';
+const AKEY=ADMIN_KEY||FB_KEY;
+let ADM=null;
+async function admLogin(email,pw){
+  if(!AKEY)throw new Error('NOKEY');
+  const j=await fb('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+AKEY,{email,password:pw,returnSecureToken:true});
+  ADM={idt:j.idToken,rt:j.refreshToken,t0:Date.now()}}
+async function admToken(){
+  if(!ADM)throw new Error('NOADMIN');
+  if(Date.now()-ADM.t0>3000*1000){const j=await fb('https://securetoken.googleapis.com/v1/token?key='+AKEY,'grant_type=refresh_token&refresh_token='+encodeURIComponent(ADM.rt));ADM.idt=j.id_token;ADM.rt=j.refresh_token;ADM.t0=Date.now()}
+  return ADM.idt}
+async function admFetch(url,opt){const t=await admToken();return fetch(url+(url.indexOf('?')<0?'?':'&')+'auth='+encodeURIComponent(t),opt)}
+function admLogout(){ADM=null}
 /* local (device-only) fallback */
 const accts=()=>{try{return JSON.parse(ls.get(AK)||'{}')}catch(e){return{}}},putAccts=o=>ls.set(AK,JSON.stringify(o));
 const b64=u=>btoa(String.fromCharCode(...u));
@@ -1873,7 +1896,7 @@ const EVN={login:'logged in',signup:'created account',guest:'joined as guest',re
 async function showLog(){
   const pl=$('#plog'),body=$('#plb'),st=$('#pls');pl.hidden=false;body.textContent='Loading...';st.textContent='';
   let rows=[],src='server';
-  try{const r=await fetch(LOGP+'.json?orderBy=%22$key%22&limitToLast=300');if(!r.ok)throw new Error('HTTP '+r.status);rows=Object.values(await r.json()||{})}
+  try{const r=await admFetch(LOGP+'.json?orderBy=%22$key%22&limitToLast=300');if(!r.ok)throw new Error('HTTP '+r.status);rows=Object.values(await r.json()||{})}
   catch(x){src='this device only ('+(x&&x.message||x)+')';try{rows=JSON.parse(ls.get(LOGK)||'[]')}catch(y){}}
   rows=rows.filter(o=>o&&typeof o.t==='number').sort((a,b)=>b.t-a.t);
   const tb=document.createElement('table'),th=tb.createTHead().insertRow();
@@ -1887,7 +1910,7 @@ async function showLog(){
   const uniq=new Set(rows.filter(o=>!o.guest).map(o=>String(o.name).toLowerCase())).size;
   st.textContent=rows.length+' entries · '+uniq+' registered players · source: '+src}
 $('#dplog').onclick=showLog;$('#plr').onclick=showLog;$('#plx').onclick=()=>{$('#plog').hidden=true};
-$('#plc').onclick=async()=>{if(!confirm('Clear the whole player log?'))return;ls.del(LOGK);try{await fetch(LOGP+'.json',{method:'DELETE'})}catch(x){}showLog()};
+$('#plc').onclick=async()=>{if(!confirm('Clear the whole player log?'))return;ls.del(LOGK);try{await admFetch(LOGP+'.json',{method:'DELETE'})}catch(x){}showLog()};
 function updatesHTML(){return 'UPDATES<div class="upl"><button class="vbtn" id="vb1" type="button">&#128226; Version 1.0</button>'+UPDATES.map(u=>'<h4>'+u.v+(u.d?' &middot; '+u.d:'')+'</h4><ul>'+u.n.map(t=>'<li>'+t+'</li>').join('')+'</ul>').join('')+'</div>'}
 </script>
 <script>
@@ -1992,10 +2015,10 @@ function updatesHTML(){return 'UPDATES<div class="upl"><button class="vbtn" id="
    cell(tr,String(m.name||'?').slice(0,24)+(m.guest?' (guest)':''));
    cell(tr,String(m.text).slice(0,200),'tx');
    const c=tr.insertCell();
-   c.appendChild(btn('Delete',async()=>{try{await fetch(CP+'/'+m.k+'.json',{method:'DELETE'})}catch(e){}loadMod()}));
+   c.appendChild(btn('Delete',async()=>{try{await admFetch(CP+'/'+m.k+'.json',{method:'DELETE'})}catch(e){}loadMod()}));
    c.appendChild(btn(bl[bk]?'Banned':'Ban',async()=>{
     if(bl[bk])return;if(!confirm('Ban '+m.name+(m.guest?' (this guest session)':'')+' from chat?'))return;
-    try{await fetch(BP+'/'+bk+'.json',{method:'PUT',body:JSON.stringify({name:String(m.name||'').slice(0,24),guest:!!m.guest,t:{'.sv':'timestamp'}})})}catch(e){}loadMod()}));
+    try{await admFetch(BP+'/'+bk+'.json',{method:'PUT',body:JSON.stringify({name:String(m.name||'').slice(0,24),guest:!!m.guest,t:{'.sv':'timestamp'}})})}catch(e){}loadMod()}));
   });
   if(!b1.rows.length)mb.appendChild(document.createTextNode('No messages.'));else mb.appendChild(t1);
   const h2=document.createElement('h4');h2.textContent='Banned players';mb.appendChild(h2);
@@ -2003,12 +2026,12 @@ function updatesHTML(){return 'UPDATES<div class="upl"><button class="vbtn" id="
   ks.forEach(k=>{const tr=b2.insertRow(),v=bl[k]||{};
    cell(tr,String(v.name||k)+(v.guest?' (guest)':''));
    cell(tr,typeof v.t==='number'?new Date(v.t).toLocaleString():'');
-   tr.insertCell().appendChild(btn('Unban',async()=>{try{await fetch(BP+'/'+k+'.json',{method:'DELETE'})}catch(e){}loadMod()}))});
+   tr.insertCell().appendChild(btn('Unban',async()=>{try{await admFetch(BP+'/'+k+'.json',{method:'DELETE'})}catch(e){}loadMod()}))});
   if(ks.length)mb.appendChild(t2);else{const d=document.createElement('div');d.style.padding='4px 10px 10px';d.textContent='Nobody is banned.';mb.appendChild(d)}
   ms.textContent=b1.rows.length+' recent messages · '+ks.length+' banned';
  }
  $('#dcmod').onclick=loadMod;$('#cmr').onclick=loadMod;$('#cmx').onclick=()=>{mp.hidden=true};
- $('#cmc').onclick=async()=>{if(!confirm('Delete ALL chat messages?'))return;try{await fetch(CP+'.json',{method:'DELETE'})}catch(e){}loadMod()};
+ $('#cmc').onclick=async()=>{if(!confirm('Delete ALL chat messages?'))return;try{await admFetch(CP+'.json',{method:'DELETE'})}catch(e){}loadMod()};
 })();
 </script>
 <script>
@@ -2063,7 +2086,7 @@ function feedbackMenu(){
   mp.hidden=false;mb.textContent='Loading...';ms.textContent='';
   let rows=[];
   try{
-   const r=await fetch(FP+'.json?orderBy=%22$key%22&limitToLast=100');if(!r.ok)throw new Error('HTTP '+r.status);
+   const r=await admFetch(FP+'.json?orderBy=%22$key%22&limitToLast=100');if(!r.ok)throw new Error('HTTP '+r.status);
    const o=await r.json()||{};rows=Object.keys(o).sort().reverse().map(k=>Object.assign({k},o[k])).filter(m=>m&&typeof m.text==='string');
   }catch(e){mb.textContent='Could not load feedback ('+(e&&e.message||e)+'). Check your Firebase rules for unseen_feedback.';return}
   mb.textContent='';
@@ -2074,14 +2097,14 @@ function feedbackMenu(){
    const nm=document.createElement('b');nm.textContent=String(m.name||'Anonymous').slice(0,40);
    const pl=document.createElement('span');pl.textContent=m.player&&m.player!=='guest'?'account: '+String(m.player).slice(0,24):'guest';
    const tm=document.createElement('span');tm.textContent=typeof m.t==='number'?new Date(m.t).toLocaleString():'';
-   h.append(nm,pl,tm,btn('Delete',async()=>{try{await fetch(FP+'/'+m.k+'.json',{method:'DELETE'})}catch(e){}load()}));
+   h.append(nm,pl,tm,btn('Delete',async()=>{try{await admFetch(FP+'/'+m.k+'.json',{method:'DELETE'})}catch(e){}load()}));
    const t=document.createElement('div');t.className='ft';t.textContent=String(m.text).slice(0,1500);
    d.append(h,t);mb.appendChild(d);
   });
   ms.textContent=rows.length+' message'+(rows.length==1?'':'s')+' (newest first, last 100)';
  }
  $('#dfb').onclick=load;$('#fmr').onclick=load;$('#fmx').onclick=()=>{mp.hidden=true};
- $('#fmc').onclick=async()=>{if(!confirm('Delete ALL feedback?'))return;try{await fetch(FP+'.json',{method:'DELETE'})}catch(e){}load()};
+ $('#fmc').onclick=async()=>{if(!confirm('Delete ALL feedback?'))return;try{await admFetch(FP+'.json',{method:'DELETE'})}catch(e){}load()};
 })();
 </script>
 </body></html>
