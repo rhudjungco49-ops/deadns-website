@@ -71,6 +71,16 @@ nav button:hover,nav button.sel{color:#ece8e0}
 #plb th{position:sticky;top:0;background:#14130f;text-align:left;font-weight:400;color:#a52a2a;letter-spacing:.12em;padding:6px 10px}
 #plb td{padding:5px 10px;border-top:1px solid #23211e;white-space:nowrap}
 #plb td.ev{color:#9d968a}
+.plbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-bottom:1px solid #23211e}
+.plbar input{background:#0c0b0a;border:1px solid #6d6860;color:#cfc9bd;font:inherit;font-size:14px;padding:6px 10px;margin-left:auto;min-width:10em;outline:none}
+.plbar .pname{font-weight:400;letter-spacing:.12em;font-size:16px;margin-right:auto}
+#plb tr.pk{cursor:pointer}#plb tr.pk:hover,#plb tr.pk:focus{background:#1a1816;outline:none}
+#plb td.pn{color:#e6dfd2}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;padding:10px}
+.pgrid div{border:1px solid #3a3733;background:#0c0b0a;padding:8px 10px}
+.pgrid small{display:block;font-size:11px;opacity:.6;letter-spacing:.08em;margin-bottom:3px}
+.pgrid span{font-size:14px;color:#e6dfd2}
+#plb h4{font-weight:400;color:#a52a2a;letter-spacing:.12em;padding:6px 10px 2px}
 #dpanel label{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
 #dpanel label.ck{grid-template-columns:auto 1fr;justify-content:start}
 #dpanel input[type=range]{grid-column:1/3;width:100%;accent-color:#a52a2a}
@@ -1893,23 +1903,81 @@ async function logEvent(ev){
   try{await fetch(LOGP+'.json',{method:'POST',body:JSON.stringify(Object.assign({},e,{t:{'.sv':'timestamp'}}))})}catch(x){}
 }
 const EVN={login:'logged in',signup:'created account',guest:'joined as guest',returned:'returned (auto login)',newgame:'started new game'};
-async function showLog(){
-  const pl=$('#plog'),body=$('#plb'),st=$('#pls');pl.hidden=false;body.textContent='Loading...';st.textContent='';
+let LOGROWS=[],LOGSRC='server',LOGVIEW=null,LOGTAB='reg',LOGQ='';
+const pkey=o=>o.guest?'g_'+(o.sid||o.name||'?'):'n_'+String(o.name||'?').toLowerCase();
+function groupLog(){const m=new Map();
+  LOGROWS.slice().sort((a,b)=>a.t-b.t).forEach(o=>{const k=pkey(o);let g=m.get(k);
+    if(!g){g={key:k,guest:!!o.guest,name:o.guest?'Guest-'+String(o.sid||'0000').slice(-4).toUpperCase():String(o.name||'?').slice(0,24),first:o.t,last:o.t,ev:[],c:{},sids:new Set()};m.set(k,g)}
+    g.ev.push(o);g.last=o.t;g.c[o.ev]=(g.c[o.ev]||0)+1;if(o.sid)g.sids.add(o.sid);if(!o.guest&&o.name)g.name=String(o.name).slice(0,24)});
+  return [...m.values()]}
+const fdt=t=>new Date(t).toLocaleString();
+const evn=e=>EVN[e]||String(e||'').slice(0,30);
+async function loadLog(){
+  const body=$('#plb');body.textContent='Loading...';$('#pls').textContent='';
   let rows=[],src='server';
-  try{const r=await admFetch(LOGP+'.json?orderBy=%22$key%22&limitToLast=300');if(!r.ok)throw new Error('HTTP '+r.status);rows=Object.values(await r.json()||{})}
-  catch(x){src='this device only ('+(x&&x.message||x)+')';try{rows=JSON.parse(ls.get(LOGK)||'[]')}catch(y){}}
-  rows=rows.filter(o=>o&&typeof o.t==='number').sort((a,b)=>b.t-a.t);
+  try{const r=await admFetch(LOGP+'.json?orderBy=%22$key%22&limitToLast=1000');if(!r.ok)throw new Error('HTTP '+r.status);const o=await r.json()||{};rows=Object.keys(o).map(k=>Object.assign({k},o[k]))}
+  catch(x){src='this device only ('+(x&&x.message||x)+')';try{rows=JSON.parse(ls.get(LOGK)||'[]').map(o=>Object.assign({k:null},o))}catch(y){}}
+  LOGROWS=rows.filter(o=>o&&typeof o.t==='number');LOGSRC=src;renderLog()}
+function mkb(t,f,on){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(on)b.className='on';return b}
+function renderLog(){
+  const body=$('#plb'),st=$('#pls'),G=groupLog();body.textContent='';
+  if(LOGVIEW){const g=G.find(x=>x.key===LOGVIEW);if(g)return renderProfile(g);LOGVIEW=null}
+  const reg=G.filter(g=>!g.guest),gst=G.filter(g=>g.guest);
+  const bar=document.createElement('div');bar.className='plbar';
+  const tabs=[['reg','Players ('+reg.length+')'],['gst','Guests ('+gst.length+')'],['all','All ('+G.length+')']];
+  tabs.forEach(([k,t])=>bar.appendChild(mkb(t,()=>{LOGTAB=k;renderLog()},LOGTAB===k)));
+  const q=document.createElement('input');q.type='search';q.placeholder='Search name...';q.value=LOGQ;q.maxLength=30;bar.appendChild(q);
+  ['keydown','keyup','keypress'].forEach(t=>q.addEventListener(t,e=>e.stopPropagation()));
+  const holder=document.createElement('div');body.append(bar,holder);
+  const draw=()=>{
+    holder.textContent='';
+    let list=LOGTAB==='reg'?reg:LOGTAB==='gst'?gst:G;
+    const f=LOGQ.trim().toLowerCase();if(f)list=list.filter(g=>g.name.toLowerCase().includes(f));
+    list=list.slice().sort((a,b)=>b.last-a.last);
+    if(!list.length){holder.textContent=f?'No match.':'No entries yet.';holder.style.padding='10px';return}
+    holder.style.padding='';
+    const tb=document.createElement('table'),th=tb.createTHead().insertRow();
+    ['Player','Type','Last seen','First seen','Visits','Events'].forEach(h=>{const c=document.createElement('th');c.textContent=h;th.appendChild(c)});
+    const tbd=tb.createTBody();
+    list.forEach(g=>{const r=tbd.insertRow();r.className='pk';r.tabIndex=0;
+      const open=()=>{LOGVIEW=g.key;renderLog()};r.onclick=open;r.onkeydown=e=>{if(e.key==='Enter')open()};
+      const n=r.insertCell();n.textContent=g.name;n.className='pn';
+      r.insertCell().textContent=g.guest?'guest':'account';
+      r.insertCell().textContent=fdt(g.last);r.insertCell().textContent=fdt(g.first);
+      r.insertCell().textContent=(g.c.login||0)+(g.c.signup||0)+(g.c.guest||0)+(g.c.returned||0);
+      r.insertCell().textContent=g.ev.length});
+    holder.appendChild(tb)};
+  q.oninput=()=>{LOGQ=q.value;draw()};draw();
+  st.textContent=G.length+' players · '+LOGROWS.length+' log entries · click a player to open their profile · source: '+LOGSRC}
+function renderProfile(g){
+  const body=$('#plb'),st=$('#pls');
+  const top=document.createElement('div');top.className='plbar';
+  top.appendChild(mkb('← All players',()=>{LOGVIEW=null;renderLog()}));
+  const h=document.createElement('b');h.className='pname';h.textContent=g.name+(g.guest?' (guest)':'');top.appendChild(h);
+  if(LOGSRC==='server')top.appendChild(mkb('Delete this player’s log',async()=>{
+    if(!confirm('Delete all '+g.ev.length+' log entries for '+g.name+'?'))return;
+    await Promise.all(g.ev.filter(o=>o.k).map(o=>admFetch(LOGP+'/'+o.k+'.json',{method:'DELETE'}).catch(()=>{})));
+    LOGVIEW=null;loadLog()}));
+  const created=g.ev.find(o=>o.ev==='signup');
+  const info=[['Account type',g.guest?'Guest (no account)':'Registered account'],
+    ['Username',g.guest?'—':g.name],
+    ['Account created',g.guest?'—':created?fdt(created.t):'before logging began'],
+    ['First seen',fdt(g.first)],['Last seen',fdt(g.last)],
+    ['Total visits',(g.c.login||0)+(g.c.signup||0)+(g.c.guest||0)+(g.c.returned||0)],
+    ['Manual logins',g.c.login||0],['Auto logins (returned)',g.c.returned||0],
+    ['New games started',g.c.newgame||0],['Sessions / devices',g.sids.size||'—']];
+  if(g.guest)info.splice(1,1,['Session ID',g.sids.size?'...'+String([...g.sids][0]).slice(-8):'-']);
+  const grid=document.createElement('div');grid.className='pgrid';
+  info.forEach(([k,v])=>{const c=document.createElement('div');const a=document.createElement('small');a.textContent=k;const b=document.createElement('span');b.textContent=String(v);c.append(a,b);grid.appendChild(c)});
+  const h2=document.createElement('h4');h2.textContent='Activity (newest first)';
   const tb=document.createElement('table'),th=tb.createTHead().insertRow();
-  ['Time','Player','Event'].forEach(h=>{const c=document.createElement('th');c.textContent=h;th.appendChild(c)});
+  ['Time','Event'].forEach(x=>{const c=document.createElement('th');c.textContent=x;th.appendChild(c)});
   const tbd=tb.createTBody();
-  rows.forEach(o=>{const r=tbd.insertRow();
-    r.insertCell().textContent=new Date(o.t).toLocaleString();
-    r.insertCell().textContent=String(o.name||'?').slice(0,24)+(o.guest?' (guest)':'');
-    const c=r.insertCell();c.className='ev';c.textContent=EVN[o.ev]||String(o.ev||'').slice(0,30)});
-  body.textContent='';if(!rows.length)body.textContent='No entries yet.';else body.appendChild(tb);
-  const uniq=new Set(rows.filter(o=>!o.guest).map(o=>String(o.name).toLowerCase())).size;
-  st.textContent=rows.length+' entries · '+uniq+' registered players · source: '+src}
-$('#dplog').onclick=showLog;$('#plr').onclick=showLog;$('#plx').onclick=()=>{$('#plog').hidden=true};
+  g.ev.slice().reverse().forEach(o=>{const r=tbd.insertRow();r.insertCell().textContent=fdt(o.t);const c=r.insertCell();c.className='ev';c.textContent=evn(o.ev)});
+  body.append(top,grid,h2,tb);
+  st.textContent=g.ev.length+' events for '+g.name+' · source: '+LOGSRC}
+async function showLog(){$('#plog').hidden=false;await loadLog()}
+$('#dplog').onclick=()=>{LOGVIEW=null;showLog()};$('#plr').onclick=showLog;$('#plx').onclick=()=>{$('#plog').hidden=true};
 $('#plc').onclick=async()=>{if(!confirm('Clear the whole player log?'))return;ls.del(LOGK);try{await admFetch(LOGP+'.json',{method:'DELETE'})}catch(x){}showLog()};
 function updatesHTML(){return 'UPDATES<div class="upl"><button class="vbtn" id="vb1" type="button">&#128226; Version 1.0</button>'+UPDATES.map(u=>'<h4>'+u.v+(u.d?' &middot; '+u.d:'')+'</h4><ul>'+u.n.map(t=>'<li>'+t+'</li>').join('')+'</ul>').join('')+'</div>'}
 </script>
