@@ -1104,7 +1104,7 @@ function loop(t){if(!on)return;raf=requestAnimationFrame(loop);t*=.001;const Tn=
  if(won){ot=Math.min(1,ot+.012);hg.rotation.y=-1.4*ot;lat.position.x=1.2+.4*Math.min(1,ot*3);gl.intensity=2*ot}
  R.render(sc,cam)}
 return{open(){if(!inited)init();ov.hidden=false;on=1;q('chv').hidden=true;fit();msg('Tap a brick, then another, to swap them. The maintenance diagram hangs beside the chimney.');raf=requestAnimationFrame(loop)},
- close(){on=0;cancelAnimationFrame(raf);ov.hidden=true;if(S.chimneyDone&&!S.cShown){S.cShown=1;setArea(areaId,null,px);say('Deep in the chimney, a hatch has swung open.');}}};
+ close(){on=0;cancelAnimationFrame(raf);ov.hidden=true;if(S.chimneyDone&&!S.chShown){S.chShown=1;setArea(areaId,null,px);say('Deep in the chimney, a hatch has swung open.');}}};
 })();
 /* puzzle 7: the clockmaker's christmas */
 S.gears=new Set();S.tc=new Set();
@@ -1394,6 +1394,7 @@ function anim(i,t){root.traverse(o=>{if(o.name==='leafL'+i)o.rotation.y=1.25*t;i
   if(o.name==='slideL'+i||o.name==='slideR'+i){if(o.userData.x0===undefined)o.userData.x0=o.position.x;o.position.x=o.userData.x0+(o.name[5]==='L'?-.7:.7)*t;}});}
 function interact(){if(busy||modal||!near)return;if(near.fn){near.fn();return;}const {d,i}=near;
   if(d.to==='morgue'&&!S.key){say('Locked. A brass tag on the door reads MORGUE.');return;}
+  if(S.ritualDone&&d===A.hallS.doors[2]){youEscaped();return;}
   if(!d.to){say(d.msg);return;}
   busy=true;held=0;target=null;act.hidden=true;const t0=performance.now(),from=areaId;
   (function open(){const t=Math.min(1,(performance.now()-t0)/380);anim(i,t);draw();if(t<1){requestAnimationFrame(open);return;}
@@ -1724,10 +1725,20 @@ function youDied(){const o=document.createElement('div');
   o.querySelector('button').onclick=()=>{if(parent!==window){try{parent.postMessage({t:'leave'},'*');}catch(e){}}else location.reload();};
   document.body.appendChild(o);}
 
+function youEscaped(){if(ended||caughtBusy)return;
+  if(ENP.on){say('The snow outside is not for you.');return;}
+  ended=true;modal=true;held=0;target=null;act.hidden=true;
+  if(parent!==window)try{parent.postMessage({t:'win'},'*');}catch(e){}
+  const o=document.createElement('div');o.id='escaped';
+  o.style.cssText='position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#050706;color:#b9ad9a;font-family:"Courier New",monospace';
+  o.innerHTML='<div style="font-size:clamp(28px,7vw,54px);letter-spacing:.08em;color:#e8d8a8">YOU ESCAPED</div><div style="font-size:15px;color:#8d877c;max-width:36ch;line-height:1.5">The key turns. The great doors swing open onto the snow. Behind you, the cove goes quiet.</div><button type="button" style="font:inherit;font-size:15px;letter-spacing:.1em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:10px 22px;cursor:pointer">Leave</button>';
+  o.querySelector('button').onclick=()=>{if(parent!==window){try{parent.postMessage({t:'leave'},'*');}catch(e){}}else location.reload();};
+  document.body.appendChild(o);}
+
 /* ---------- Santa: sprite, red glow, network ---------- */
 const SPR=JSON.parse(document.getElementById('santaSprites').textContent),SFR={};let sprN=0,sprOK=false;
 Object.keys(SPR.sets).forEach(k=>{sprN+=SPR.sets[k].frames.length;});
-Object.keys(SPR.sets).forEach(k=>{SFR[k]=SPR.sets[k].frames.map(u=>{const t=new THREE.Texture(),im=new Image();
+Object.keys(SPR.sets).forEach(k=>{SFR[k]=SPR.sets[k].frames.map(u=>{const t=new THREE.Texture(),im=new Image();im.crossOrigin='anonymous';
   t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;
   im.onload=()=>{t.image=im;t.needsUpdate=true;if(--sprN===0)sprOK=true;};im.src=u;return t;});});
 const _rc=new THREE.Color();
@@ -1792,27 +1803,119 @@ function entUpdate(dt,t){
   if(SANTA_SFX&&ENL>.08&&t-entBeat>1100-ENL*620){entBeat=t;entThump(ENL);}   /* old generated heartbeat (off) */
   return v&&!modal;}
 
-/* ---------- multiplayer: where the other players are (talks to the game page through postMessage) ----------
-   This map reports {t:'hs'} (room, position, facing, walking) to the game page, which sends back {t:'mp'} (the other players and
-   who hosts the entity). Standalone, nothing happens. */
-addEventListener('message',e=>{if(parent===window||e.source!==parent)return;const d=e.data;if(!d||d.t!=='mp')return;
+/* ---------- multiplayer: other players inside this map (talks to the game page through postMessage) ----------
+   Same protocol as the Monastery: this map reports {t:'hs'} (room, position, facing, walking) and {t:'hp'} (found / solved) to the game
+   page, which sends back {t:'mp'} (the other players, who hosts Santa, everybody's progress) and {t:'skin'} (character sprite sheets).
+   Standalone, nothing happens. */
+const SKS={},RM={},rmC=new THREE.Color(),BASE_C=new THREE.Color(0x808488),REF_C=new THREE.Color(0xd8d2c4);
+let curSk=null,mySk=-1,rmDirty=false;
+/* the game's skin tint, scaled to this map's darker character lighting (no tint = exactly the usual look) */
+const skTint=(out,c)=>{out.setHex(c&0xffffff);return out.setRGB(Math.min(1,BASE_C.r*out.r/REF_C.r),Math.min(1,BASE_C.g*out.g/REF_C.g),Math.min(1,BASE_C.b*out.b/REF_C.b));};
+const skDims=d=>{if(!d)return{W:LW,H:LH,y:LH/2-LH*3/LEE.h};const hh=LEE.tall*(397/388)*d.hs;return{W:hh*224/397,H:hh,y:hh/2-hh*9/397};};
+const skFrame=(tx,d,f)=>tx.offset.set(f/d.cols,0);
+const skWalk=(d,f)=>1+Math.floor(f*d.N/LEE.n)%d.N;
+function poseW(f){if(curSk)skFrame(leeMat.map,curSk,skWalk(curSk,f));else pose(f);}
+function poseI(){if(curSk)skFrame(leeMat.map,curSk,0);else pose(LEE.idle);}
+function setLocalSkin(sk){const d=SKS[sk]||null;if(d===curSk)return;curSk=d;leeMat.map=d?d.tex:leeTex;leeMat.needsUpdate=true;
+  const m=skDims(d);lee.children.forEach(o=>{o.geometry.dispose();o.geometry=new THREE.PlaneGeometry(m.W,m.H);o.position.y=o.scale.y*m.y;});poseI();rmDirty=true;}
+function mpSkin(d){if(!d||typeof d.src!=='string'||d.src.slice(0,11)!=='data:image/'||d.src.length>8e6||!Number.isInteger(d.sk)||d.sk<0||d.sk>40||!Number.isInteger(d.cols)||d.cols<2||d.cols>24)return;
+  const img=new Image();img.onload=()=>{const tx=new THREE.Texture(img);tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.repeat.set(1/d.cols,1);tx.needsUpdate=true;
+    SKS[d.sk]={tex:tx,cols:d.cols,N:d.cols-1,hs:Math.max(.8,Math.min(1.3,+d.hs||1))};if(d.sk===mySk)setLocalSkin(d.sk);rmDirty=true;};img.src=d.src;}
+const rmPose=(r,f)=>r.tex.offset.set((f%LEE.cols)/LEE.cols,1-(Math.floor(f/LEE.cols)+1)/LEE.rows);
+const rmW=(r,f)=>r.skd?skFrame(r.tex,r.skd,skWalk(r.skd,f)):rmPose(r,f),rmI=r=>r.skd?skFrame(r.tex,r.skd,0):rmPose(r,LEE.idle);
+function rmBuild(r,sk){
+  while(r.body.children.length){const o=r.body.children[0];r.body.remove(o);o.geometry.dispose();}
+  if(r.tex)r.tex.dispose();if(r.mat)r.mat.dispose();
+  const d=SKS[sk]||null;r.skd=d;r.tex=(d?d.tex:leeTex).clone();r.tex.needsUpdate=true;
+  r.mat=new THREE.MeshBasicMaterial({map:r.tex,color:0x808488,transparent:true,alphaTest:.4,side:THREE.DoubleSide});
+  const m=skDims(d);[1,-1].forEach(sg=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(m.W,m.H),r.mat);o.position.y=sg*m.y;o.scale.y=sg;r.body.add(o);});r.skBuilt=sk;}
+function rmLabel(r,name){const c=mkc(256,64),g=c.getContext('2d');
+  g.font='bold 30px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(name,128,32);g.fillStyle='#d9cfae';g.fillText(name,128,32);
+  if(!r.lab){r.lab=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}));r.lab.scale.set(1.6,.4,1);r.lab.renderOrder=5;r.g.add(r.lab);}
+  else{r.lab.material.map.image=c;r.lab.material.map.needsUpdate=true;}
+  r.name=name;}
+function rmMake(id){if(!leeTex.image)return null;
+  const g=new THREE.Group(),body=new THREE.Group();g.add(body);g.visible=false;scene.add(g);
+  const r=RM[id]={g,body,tex:null,mat:null,skd:null,skBuilt:-9,skWant:-1,lab:null,name:'',a:'',x:null,tx:0,fc:1,w:0,step:0,c:0xd8d2c4,al:1,vis:false};
+  rmBuild(r,-1);return r;}
+function rmRemove(id){const r=RM[id];if(!r)return;scene.remove(r.g);r.tex.dispose();r.mat.dispose();r.body.children.forEach(o=>o.geometry.dispose());if(r.lab){r.lab.material.map.dispose();r.lab.material.dispose();}delete RM[id];rmDirty=true;}
+function rmUpdate(dt){let i=0,dirty=rmDirty;rmDirty=false;   /* true = the picture changed, redraw it */
+  for(const id in RM){const r=RM[id],here=r.a===areaId;
+    if(r.vis!==here){r.vis=here;r.g.visible=here;dirty=true;}
+    if(!here)continue;
+    const want=SKS[r.skWant]?r.skWant:-1;if(want!==r.skBuilt){rmBuild(r,want);dirty=true;}
+    const d=r.tx-r.x;r.x+=Math.abs(d)<.02?d:d*Math.min(1,dt*8);
+    const mv=r.w||Math.abs(d)>.04;if(Math.abs(d)>.04)r.fc=d>0?1:-1;
+    if(mv){r.step+=dt*LEE.fps;rmW(r,Math.floor(r.step)%LEE.n);dirty=true;}else{if(r.step)dirty=true;r.step=0;rmI(r);}
+    r.body.scale.set(r.fc,1,1);
+    const b=Math.max(.35,Math.min(1,1-(Math.abs(r.x-px)-2)/6));
+    skTint(rmC,r.c);r.mat.color.copy(rmC.multiplyScalar(b));r.mat.opacity=r.al;
+    r.g.position.set(r.x,0,Math.max(.15,HZ-.3-(i%3)*.18));i++;
+    if(r.lab)r.lab.position.set(0,LEE.tall*(r.skd?r.skd.hs:1)+.3,0);}
+  return dirty;}
+
+/* ---------- shared progress: found items, clues, finished puzzles and ritual stations ---------- */
+const PG_SETS={orn:[0,1,2,3,4,5,6,7,8,9,10,11],placed:[0,1,2,3,4,5,6,7,8,9,10,11],cl:['r','c'],parts:SPF.map(p=>p[0]),cards:[0,1,2,3],gears:[18,8,32],tc:[0,1,2]};
+const PG_FLAGS=['sheet','book','fg'],PG_RIT=['star','orn','clock','piano','gift'];
+const PG_DONE={treeDone:['the great tree','shown'],soldierDone:['the toy soldier','sShown'],carolDone:['the piano carol','cShown'],reindeerDone:['the reindeer stable','rShown'],
+  clockDone:['the grandfather clock'],elfDone:['the elf test'],starDone:['the Christmas star'],giftDone:['the gift sorting','gShown'],frozenDone:['the frozen locker','fShown'],
+  mailDone:['the mailboxes','mShown'],trainDone:['the toy train','tShown'],ledgerDone:['the ledger','lShown'],chimneyDone:['the chimney','chShown'],ritualDone:['the final ritual']};
+function pgOwn(){const o={s:{},f:PG_FLAGS.filter(k=>S[k]),d:Object.keys(PG_DONE).filter(k=>S[k]),r:PG_RIT.filter(k=>S.rit[k])};
+  Object.keys(PG_SETS).forEach(k=>{o.s[k]=[...S[k]];});return o;}
+let pgStale=false,pgNews='';
+function pgMerge(list){let ch=false;const arr=v=>Array.isArray(v)?v:[],solved=[],hadTree=!!S.treeDone;
+  list.forEach(p=>{if(!p||typeof p!=='object')return;
+    Object.keys(PG_SETS).forEach(k=>{arr(p.s&&p.s[k]).forEach(v=>{if(PG_SETS[k].includes(v)&&!S[k].has(v)){S[k].add(v);ch=true;}});});
+    arr(p.f).forEach(k=>{if(PG_FLAGS.includes(k)&&!S[k]){S[k]=1;ch=true;}});
+    arr(p.r).forEach(k=>{if(PG_RIT.includes(k)&&!S.rit[k]){S.rit[k]=1;ch=true;}});
+    arr(p.d).forEach(k=>{if(Object.prototype.hasOwnProperty.call(PG_DONE,k)&&!S[k]){S[k]=true;solved.push(k);ch=true;}});});
+  if(S.placed.size===12&&!S.treeDone){S.treeDone=true;solved.push('treeDone');ch=true;}   /* the team placed the last ornaments between them */
+  if(!S.ritualDone&&PG_RIT.every(k=>S.rit[k])){S.ritualDone=true;solved.push('ritualDone');ch=true;}
+  if(!ch)return;
+  if(S.placed.has(S.sel))S.sel=-1;
+  if(S.ritualDone){PG_RIT.forEach(k=>{S.rit[k]=1;});A.hallS.doors[2].msg='The key turns. The great doors swing open onto the snow. You are free.';}
+  solved.forEach(k=>{const f=PG_DONE[k][1];if(f)S[f]=1;});   /* no "you did it" message later for a teammate's puzzle */
+  if(PZ.on){PZ.sync();if(!hadTree&&S.treeDone)PZ.win();}
+  if(SO.on)SO.sync();
+  if(solved.length){pgStale=true;pgNews=solved.includes('ritualDone')?'The exit key has risen. The main entrance is no longer frozen shut.':'A teammate finished '+PG_DONE[solved[solved.length-1]][0]+'.';}}
+function pgApply(){if(!pgStale||busy||modal||ended)return;pgStale=false;build(areaId);hud();draw();say(pgNews);}   /* show it in the room, once you are not in a close-up */
+let pgSeen=false;const pgPaid=new Set();
+function pgPay(){Object.keys(PG_DONE).forEach(k=>{if(!S[k]||pgPaid.has(k))return;pgPaid.add(k);
+  if(parent!==window&&!ENP.on&&!ended)try{parent.postMessage({t:'puz',k},'*');}catch(e){}});}   /* not for the player who is Santa, or after you are out */
+let pgLast='',pgLastT=0;
+function mpProg(t){if(parent===window||t-pgLastT<600)return;pgLastT=t;
+  const j=JSON.stringify(pgOwn());if(j===pgLast)return;pgLast=j;
+  try{parent.postMessage({t:'hp',s:JSON.parse(j)},'*');}catch(e){}}
+
+addEventListener('message',e=>{if(parent===window||e.source!==parent)return;const d=e.data;if(d&&d.t==='skin'){mpSkin(d);return;}if(!d||d.t!=='mp')return;
+  const me=d.me;if(me&&typeof me.c==='number'){skTint(leeMat.color,me.c);leeMat.opacity=Math.max(.2,Math.min(1,+me.al||1));mySk=Number.isInteger(me.sk)?me.sk:-1;setLocalSkin(SKS[mySk]?mySk:-1);}
   const seen={};
   (Array.isArray(d.ps)?d.ps:[]).slice(0,6).forEach(p=>{
     if(!p||typeof p.id!=='string'||p.id.length>24||typeof p.a!=='string'||!Object.prototype.hasOwnProperty.call(A,p.a))return;
-    const x=Math.max(0,Math.min(A[p.a].w,+p.x||0)),r=RP[p.id]||(RP[p.id]={a:'',x:0,tx:0,hd:false});
-    seen[p.id]=1;if(r.a!==p.a)r.x=x;r.a=p.a;r.tx=x;r.hd=!!p.hd;});
+    const x=Math.max(0,Math.min(A[p.a].w,+p.x||0)),q=RP[p.id]||(RP[p.id]={a:'',x:0,tx:0,hd:false});
+    seen[p.id]=1;if(q.a!==p.a)q.x=x;q.a=p.a;q.tx=x;q.hd=!!p.hd;   /* positions for Santa's senses */
+    const r=RM[p.id]||rmMake(p.id);if(!r)return;   /* and the character you can see */
+    const nm=String(p.n||'?').slice(0,12);if(r.name!==nm)rmLabel(r,nm);
+    if(r.a!==p.a||r.x===null)r.x=x;
+    r.a=p.a;r.tx=x;r.fc=p.fc<0?-1:1;r.w=p.w?1:0;
+    r.c=(+p.c||0xd8d2c4)&0xffffff;r.al=Math.max(.2,Math.min(1,+p.al||1));r.skWant=Number.isInteger(p.sk)?p.sk:-1;});
   Object.keys(RP).forEach(id=>{if(!seen[id])delete RP[id];});
+  Object.keys(RM).forEach(id=>{if(!seen[id])rmRemove(id);});
+  rmDirty=true;
   if(typeof d.id==='string')myId=d.id.slice(0,24);
-  entNet(d);});
+  entNet(d);
+  if(Array.isArray(d.pr)){pgPay();pgMerge(d.pr);
+    if(!pgSeen){pgSeen=true;Object.keys(PG_DONE).forEach(k=>{if(S[k])pgPaid.add(k);});}else pgPay();}});
 let lastSend=0,lastPx=px;
 function mpSend(t){if(parent===window||!area||t-lastSend<140)return;lastSend=t;const w=Math.abs(px-lastPx)>.002;lastPx=px;
-  try{parent.postMessage({t:'hs',a:ENP.on?'':areaId,n:area.name,x:px,fc:lee.scale.x<0?-1:1,w,hd:0},'*');}catch(e){}}
+  /* hd: in a puzzle close-up, so Santa leaves you alone. A player who has died is no longer in any room. */
+  try{parent.postMessage({t:'hs',a:ENP.on||ended?'':areaId,n:area.name,x:px,fc:lee.scale.x<0?-1:1,w,hd:modal||caughtBusy?1:0},'*');}catch(e){}}
 let last=0,lastDraw=0;
-function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;SM.tick(dt,modal||ENL>.35);ENTV=entUpdate(dt,t);mpSend(t);if(lant.visible){const fl=Math.sin(t*.013)*.15+Math.sin(t*.031)*.1;torch.intensity=1+fl*.5;halo.material.opacity=.4+fl*.3;}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;SM.tick(dt,modal||ENL>.35);ENTV=entUpdate(dt,t);mpSend(t);mpProg(t);pgPay();pgApply();const RMD=rmUpdate(dt);if(lant.visible){const fl=Math.sin(t*.013)*.15+Math.sin(t*.031)*.1;torch.intensity=1+fl*.5;halo.material.opacity=.4+fl*.3;}
   if(!busy&&!modal){let v=held;if(!v&&target!==null){const q=target-px;if(Math.abs(q)<.08)target=null;else v=Math.sign(q);}
-    if(v){px=Math.max(.5,Math.min(area.w-.5,px+v*LEE.speed*dt));step+=dt*LEE.fps;lee.scale.x=v<0?-1:1;face(lee.scale.x);pose(Math.floor(step)%LEE.n);}else{step=0;pose(LEE.idle);}
+    if(v){px=Math.max(.5,Math.min(area.w-.5,px+v*LEE.speed*dt));step+=dt*LEE.fps;lee.scale.x=v<0?-1:1;face(lee.scale.x);poseW(Math.floor(step)%LEE.n);}else{step=0;poseI();}
     hud();
-    if(v||ENTV||t-lastDraw>110){lastDraw=t;draw();}}
+    if(v||ENTV||RMD||t-lastDraw>110){lastDraw=t;draw();}}
   if(msgT&&t>msgT){msgT=0;msgEl.classList.remove('on');}
   requestAnimationFrame(loop);}
 setArea('hallS',null,15);requestAnimationFrame(loop);

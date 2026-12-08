@@ -226,6 +226,8 @@ nav button:hover,nav button:focus-visible,nav button.sel{color:var(--blood)}
 #stage.on #acct{opacity:.95;pointer-events:auto}
 #acct #pfb{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:1.9em;height:1.9em;margin:0 .9em 0 0;border:1px solid currentColor;border-radius:50%;opacity:.9}
 #acct #pfb:hover,#acct #pfb:focus-visible{opacity:1;color:#8a1c1c;outline:none}
+#acct .cur{display:inline-flex;align-items:center;gap:.35em;vertical-align:middle;height:1.9em;padding:0 .65em 0 .4em;margin:0 .55em 0 0;border:1px solid currentColor;border-radius:1em;box-sizing:border-box}
+#acct .cur svg{width:1.3em;height:1.3em}#acct .cur b{font-weight:700;font-variant-numeric:tabular-nums}
 #pfb svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* ---- Profile: student card on a lanyard ---- */
 #modal .idw{position:relative;margin:-2.5cqw auto 0;display:flex;flex-direction:column;align-items:center}
@@ -467,8 +469,8 @@ nav button:hover,nav button:focus-visible,nav button.sel{color:var(--blood)}
 <button style="top:81.9%" data-a="fb">Feedback</button>
 </nav>
 <div id="tag">created by KuyaRhud</div>
-<div id="cd" aria-live="off"><small>Next update in</small><b id="cdt">60:00:00</b></div>
-<div id="acct"><button id="pfb" type="button" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button><span id="an"></span><button id="frb" type="button">Friends<span id="frn" hidden></span></button><button id="drb" type="button">Rewards<span id="drn" hidden></span></button><button id="alo" type="button">Log out</button></div>
+<div id="cd" aria-live="off"><small>Next update in</small><b id="cdt">120:00:00</b></div>
+<div id="acct"><span class="cur" id="curc" title="Coins" role="img" aria-label="Coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d9b24a" stroke="#5c4410" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#7a5c18" stroke-width="1.4"/><path d="M12 8.2v7.6" stroke="#7a5c18" stroke-width="2" stroke-linecap="round"/></svg><b id="curcn">0</b></span><span class="cur" id="curb" title="Bells (event currency)" role="img" aria-label="Bells"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1.8 1.8 0 0 1 1.8 1.8v.4C16.7 6 18 8.5 18 11.5c0 3.8.9 5 2 6H4c1.1-1 2-2.2 2-6 0-3 1.3-5.5 4.2-6.3v-.4A1.8 1.8 0 0 1 12 3z" fill="#e0b640" stroke="#5c4410" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="20" r="2.1" fill="#b3242a" stroke="#5c1014" stroke-width="1"/></svg><b id="curbn">0</b></span><button id="pfb" type="button" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button><span id="an"></span><button id="frb" type="button">Friends<span id="frn" hidden></span></button><button id="drb" type="button">Rewards<span id="drn" hidden></span></button><button id="alo" type="button">Log out</button></div>
 <div id="gchat" class="min"><button id="gcbar" type="button" aria-expanded="false" aria-controls="gcbody" title="Global chat"><span>Global chat</span><i id="gcdot"></i><em id="gcarr">&lt;</em></button><div id="gcbody"><div id="gcmsgs" role="log" aria-live="polite"></div><form id="gcf" autocomplete="off"><input id="gci" maxlength="120" placeholder="Say something..." aria-label="Chat message" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button id="gcs" type="submit">Send</button></form><div id="gcst"><span id="gcsm"></span><button id="gcmu" type="button" hidden>Unmute all</button></div></div></div>
 <div id="vig"></div><div id="grain"></div>
 <div class="ov" id="modal"><div><div id="mt"></div><button id="mc">Back</button></div></div>
@@ -612,8 +614,8 @@ async function act(a){
  else{ready=false;const s=$('#story');s.classList.remove('hide');await sleep(1600);await lines(['Thank you for playing.'],1800);s.classList.add('hide');ready=true}
 }
 
-// Next-update countdown (60 hours from 6 Dec 2026, 08:13 Manila time = 8 Dec 2026, 12:13 UTC)
-const UPD_AT=Date.UTC(2026,11,8,12,13,0);
+// Next-update countdown (5 days from 8 Dec 2026, 20:40 Manila time = 13 Dec 2026, 12:40 UTC)
+const UPD_AT=Date.UTC(2026,11,13,12,40,0);
 function cdTick(){
  const el=$('#cdt'),box=$('#cd');if(!el)return;
  let ms=UPD_AT-Date.now();
@@ -2098,7 +2100,8 @@ const mpFrame=()=>MP.hosp?HOSPF:MP.mon?MONF:MP.santa?SANTAF:null;   // the ifram
 addEventListener('message',e=>{   // from the hospital / monastery map: this player's position (hs) and, hospital only, what this player has found/solved (hp)
  const d=e.data,F=mpFrame();if(!F||e.source!==F.contentWindow||!d)return;
  if(d.t==='hs'){MP.hs={a:String(d.a||'').slice(0,20),n:String(d.n||'').slice(0,40),x:Math.max(0,Math.min(200,+d.x||0)),fc:d.fc<0?-1:1,w:d.w?1:0,hd:d.hd?1:0}}
- else if(d.t==='win'){if(!MP.xpWon){MP.xpWon=1;try{xpAdd(150,'Escaped!')}catch(x){}}}   // this player got out of the map
+ else if(d.t==='puz'){if(MP.santa&&Object.prototype.hasOwnProperty.call(SANTA_PUZ,d.k))bellPay(d.k,BELL_PUZZLE,SANTA_PUZ[d.k]);return}
+ else if(d.t==='win'){if(MP.santa)bellPay('escape',BELL_ESCAPE,'Escaped Santa\u2019s Cove');if(!MP.xpWon){MP.xpWon=1;try{xpAdd(150,'Escaped!')}catch(x){}}}   // this player got out of the map
  else if(d.t==='leave'){if(MP.mon||MP.santa){const lb=document.getElementById(MP.mon?'monLeave':'santaLeave');if(lb)lb.click()}return}   // the monastery's YOU DIED screen asks to leave
  else if(!MP.hosp&&d.t!=='en'&&d.t!=='hp')return;   // the monastery map reports its position and the Saint's state (progress, jumpscare and lives are handled inside the map)
  else if(d.t==='hp'&&d.s&&typeof d.s==='object'){const j=JSON.stringify(d.s);if(j.length<60000&&j!==MP.hpj){MP.hpj=j;MP.hp=JSON.parse(j);MP.hpDirty=1}}
@@ -2382,13 +2385,13 @@ function mpStream(){
 }
 function mpBody(){
  const pl=MP.playing;
- return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon)&&MP.en?{en:MP.en}:{})};
+ return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon||MP.santa)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon||MP.santa)&&MP.en?{en:MP.en}:{})};
 }
 let MPJ='',MPJT=0,MPBUSY=false;
 async function mpFast(){
  if(!MP.on||!MP.playing||MPBUSY)return;
  const j=JSON.stringify(mpBody()),now=Date.now();
- if(j===MPJ&&now-MPJT<1500&&!((MP.hosp||MP.mon)&&MP.hpDirty))return;
+ if(j===MPJ&&now-MPJT<1500&&!((MP.hosp||MP.mon||MP.santa)&&MP.hpDirty))return;
  MPBUSY=true;
  try{await mpPush();MPJ=j;MPJT=Date.now()}catch(e){}
  MPBUSY=false;
@@ -2396,7 +2399,7 @@ async function mpFast(){
 async function mpPush(){
  if(!MP.on)return;
  await mpReq('/'+MP.code+'/p/'+MP.id,'PUT',{...mpBody(),s:{'.sv':'timestamp'}});
- if((MP.hosp||MP.mon)&&MP.hpDirty&&MP.hp){MP.hpDirty=0;try{await mpReq('/'+MP.code+'/pr/'+MP.id,'PUT',MP.hp)}catch(e){MP.hpDirty=1}}
+ if((MP.hosp||MP.mon||MP.santa)&&MP.hpDirty&&MP.hp){MP.hpDirty=0;try{await mpReq('/'+MP.code+'/pr/'+MP.id,'PUT',MP.hp)}catch(e){MP.hpDirty=1}}
 }
 async function mpEnter(code){
  skinInit();MP.code=code;MP.on=true;MP.playing=false;MP.fails=0;MP.room=null;MP.meta=null;
@@ -2712,7 +2715,7 @@ async function fb(url,body,method='POST'){
   const j=await r.json().catch(()=>null);if(!r.ok){const m=((j&&j.error&&(j.error.message||j.error))||'ERR')+'';throw new Error(m.split(' ')[0])}return j}
 const idt=()=>UA&&UA.t0&&Date.now()-UA.t0>3000*1000?refresh().then(()=>UA.idt):Promise.resolve(UA&&UA.idt);
 async function refresh(){const j=await fb('https://securetoken.googleapis.com/v1/token?key='+FB_KEY,'grant_type=refresh_token&refresh_token='+encodeURIComponent(UA.rt));UA.idt=j.id_token;UA.rt=j.refresh_token;UA.t0=Date.now();ls.set(SK,JSON.stringify({uid:UA.uid,name:UA.name,rt:UA.rt}))}
-async function pullSave(){try{UA.save=await fb(FB_DB+'/users/'+UA.uid+'/save.json?auth='+await idt(),null,'GET')}catch(e){}}
+async function pullSave(){try{UA.save=await fb(FB_DB+'/users/'+UA.uid+'/save.json?auth='+await idt(),null,'GET')}catch(e){}walletDraw()}
 /* ---- Admin login (real Firebase Auth) ----
    Admin = a Firebase Authentication user you create by hand (Firebase console > Authentication > Add user).
    The Firebase Security Rules (firebase-rules.json) only let that user's UID read the player log / feedback or delete / ban.
@@ -2737,7 +2740,7 @@ async function hashPw(pw,salt){
   if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
     return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},k,256)))}
   let h=5381;const s=salt+pw;for(let r=0;r<2000;r++)for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'x'+h}
-function setUser(u){UA=u;$('#an').textContent=u.guest?'Guest':u.name;$('#alo').textContent=u.guest?'Log in':'Log out'}
+function setUser(u){UA=u;$('#an').textContent=u.guest?'Guest':u.name;$('#alo').textContent=u.guest?'Log in':'Log out';walletDraw()}
 $('#alo').onclick=()=>{ls.del(SK);location.reload()};
 const getProg=()=>UA&&!UA.guest?(ONLINE?UA.save:(accts()[UA.key]||{}).save):null;
 async function saveProg(p){
@@ -2746,6 +2749,21 @@ async function saveProg(p){
   UA.save=Object.assign(UA.save||{},p,{t:Date.now()});
   try{await fb(FB_DB+'/users/'+UA.uid+'/save.json?auth='+await idt(),UA.save,'PUT')}catch(e){}}
 addEventListener('unseen:ch1end',()=>saveProg({ch1:1}));
+/* ---- Currencies: coins (regular) and bells (event). Saved with the account, like XP. ----
+   Earn bells in Santa's Cove: +BELL_PUZZLE for each puzzle the team finishes, +BELL_ESCAPE for getting out. Nothing gives coins yet:
+   call walletAdd('coins',n,why) wherever you want them to be earned. */
+const BELL_PUZZLE=20,BELL_ESCAPE=100;
+const SANTA_PUZ={treeDone:'Great tree',soldierDone:'Toy soldier',carolDone:'Piano carol',reindeerDone:'Reindeer stable',clockDone:'Grandfather clock',elfDone:'Elf test',starDone:'Christmas star',giftDone:'Gift sorting',frozenDone:'Frozen locker',mailDone:'Mailboxes',trainDone:'Toy train',ledgerDone:'Ledger',chimneyDone:'Chimney',ritualDone:'Final ritual'};
+function walletGet(k){if(UA&&!UA.guest){const p=getProg();return Math.max(0,+(p&&p[k])||0)}return Math.max(0,parseInt(ls.get('unseen_'+k+'_g'),10)||0)}
+function walletDraw(){const f=(id,k)=>{const e=document.getElementById(id);if(e)e.textContent=walletGet(k).toLocaleString('en-US')};f('curcn','coins');f('curbn','bells')}
+function walletToast(text){let t=document.getElementById('curtoast');
+ if(!t){t=document.createElement('div');t.id='curtoast';t.style.cssText='position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 3.2em);transform:translateX(-50%);z-index:160;display:none;background:rgba(14,12,10,.94);border:1px solid #d9b24a;color:#f0d68a;padding:.6em 1.2em;font:max(13px,1.6vmin) "Courier New",monospace;letter-spacing:.1em;text-align:center;pointer-events:none;white-space:nowrap';document.body.appendChild(t)}
+ t.textContent=text;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display='none'},2800)}
+function walletAdd(k,n,why){n=Math.round(n);if(!(n>0))return;const tot=walletGet(k)+n;
+ if(UA&&!UA.guest)saveProg({[k]:tot});else ls.set('unseen_'+k+'_g',String(tot));
+ walletDraw();walletToast('+'+n+' '+k.toUpperCase()+(why?'  \u00b7  '+why:''))}
+const BELL_PAID=new Set();   // one payment per puzzle per room, even if you leave and rejoin it
+function bellPay(key,n,why){const id=MP.code+':'+key;if(BELL_PAID.has(id))return;BELL_PAID.add(id);walletAdd('bells',n,why)}
 /* ---- Level system: max level 100. XP is saved on the account (guests keep theirs on this device). ----
    Earn XP: +25 joining a multiplayer game, +150 escaping a map, +30 for each survivor the entity catches (Asymmetric mode), +150 finishing Chapter 1. */
 const XP_MAX=100,xpNeed=n=>50+5*n;   // XP needed to go from level n to n+1
