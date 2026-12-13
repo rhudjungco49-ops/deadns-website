@@ -639,9 +639,33 @@ function versionHTML(){
   +'<p>'+'And the singleplayer is not playable for now.'+'</p>'
   +'</div>';
 }
+function versionHTML2(){
+  return '<div class="upl ann">'
+  +'<h3>'+'📢 UPDATE ANNOUNCEMENT'+'</h3>'
+  +'<p>'+'Version 1.1.2'+'</p>'
+  +'<h5>'+'New maps'+'</h5>'
+  +'<p>'+'🎄 Santa\'s Cove (this map will only run in 2D prior to the event)'+'</p>'
+  +'<p>'+'🗺️ The 4th map'+'</p>'
+  +'<h5>'+'What\'s new'+'</h5>'
+  +'<p>'+'🎬 A cutscene'+'</p>'
+  +'<p>'+'🎒 Inventory: your avatar, accessories, weapons (loadout) and a shop'+'</p>'
+  +'<p>'+'👁️ The game is now played in first person perspective'+'</p>'
+  +'<p>'+'🧩 Roughly 45 new puzzles'+'</p>'
+  +'<h5>'+'New character'+'</h5>'
+  +'<p>'+'📻 Dispatcher (voice by Jae R.)'+'</p>'
+  +'<h5>'+'Renamed'+'</h5>'
+  +'<p>'+'Title'+'</p>'
+  +'<h5>'+'Removed'+'</h5>'
+  +'<p>'+'Old UI'+'</p>'
+  +'<p>'+'Skins'+'</p>'
+  +'<h5>'+'Added'+'</h5>'
+  +'<p>'+'Skinpacks'+'</p>'
+  +'</div>';
+}
 function updatesMenu(){
  backTo=null;modal(updatesHTML());
  const b=$('#vb1');if(b)b.onclick=()=>{blip(70,.5,.2);modal('UPDATE'+versionHTML());backTo=updatesMenu};
+ const b2=$('#vb2');if(b2)b2.onclick=()=>{blip(70,.5,.2);modal('UPDATE'+versionHTML2());backTo=updatesMenu};
 }
 $('#mc').onclick=closeM;
 let LTOK=0;   // a newer lines() call cancels any older one still running, so two runs can never mix their text
@@ -2694,7 +2718,7 @@ function mpDraw(dl,g,z,camL,spr,dt){
 /* ---- Profile (main menu icon) + multiplayer skins ----
    Skins are only used in multiplayer: they are saved on this device and sent with your presence in a room. */
 const SKINS=[
- {n:'Lee',k:0,f:''},
+ {n:'Schoolboy',k:0,f:''},
  {n:'Daniel',k:1,f:''},
  {n:'Shadow',k:0,f:'grayscale(1) brightness(.5) contrast(1.2)'},
  {n:'Ghost',k:0,f:'grayscale(1) brightness(1.5)',a:.65},
@@ -2783,6 +2807,10 @@ function closeInventory(){invTabSet(null);$('#invx').classList.remove('open');re
 document.querySelectorAll('#invx .ixt').forEach(b=>b.onclick=()=>{blip(70,.5,.2);invTabSet(b.dataset.t)});
 $('#ixrx').onclick=()=>{blip(70,.5,.2);invTabSet(null)};
 $('#ixback').onclick=()=>{blip(70,.5,.2);closeInventory()};
+sprs[0].addEventListener('load',()=>{   // the 3D character is rendered into sprite sheet 0 a moment after the page loads: repaint any portrait that was drawn from the old sheet
+ if(invOpen()){invDrawMain();if(invTab=='avt')invThumbs()}
+ if($('#pfp'))pfThumb($('#pfp'),SKIN);
+});
 addEventListener('keydown',e=>{   // Esc: close the open panel first, then the inventory (capture so the main menu's Esc handler stays out of it)
  if(e.key!=='Escape'||!invOpen())return;
  e.stopImmediatePropagation();e.preventDefault();blip(70,.5,.2);
@@ -2993,6 +3021,7 @@ function authGate(){return new Promise(async res=>{
 })}
 /* ---- Updates list: edit this to change what the Updates button shows (newest first) ---- */
 const UPDATES=[
+ {v:'Version 1.1.2',d:'Dec 13, 2026',g:[['New maps',['Santa\'s Cove (this map will only run in 2D prior to the event).','The 4th map.']],['New features',['A cutscene.','Inventory: your avatar, accessories, weapons (loadout) and a shop.','The game is now played in first person perspective.','Roughly 45 new puzzles.']],['New character',['Dispatcher (voice by Jae R.).']],['Renamed',['Title.']],['Removed',['Old UI.','Skins.']],['Added',['Skinpacks.']]]},
  {v:'Version 1.1.0',d:'Dec 6, 2026',g:[['New features',['Log in system: create an account and log in.','Online player counter: see how many players are online.','Tap to move: tap the screen to walk to a spot or object.','Updates button: read the latest patch notes from the menu.','Feedback system: send feedback straight to the developer from the game.','Global chat: chat with other players. It now sits in a side drawer on the right edge of the main menu. Tap the "&lt;" tab to open it.','11 new achievements for Chapter 1.']],['Multiplayer (early version)',['Create a room with a 4-letter code, or join a friend\'s room. Up to 4 players.','The host picks the map in the lobby, and everyone lands there when the game starts. Right now the maps are the existing school areas.','Other players appear with name tags.','Profile: tap the new profile icon on the main menu to see your name, account type, online status and number of multiplayer games.','Skins: pick a multiplayer skin (Lee, Daniel, Shadow, Ghost, Crimson, Night Daniel). Skins only appear in multiplayer.','A 5 second countdown now plays for everyone when the host presses Start game.','Rooms that are already in a game stay joinable, so friends can still join after the game has started.']],['Story mode',['Story mode (New Game) is temporarily unavailable while it\'s being reworked.','Singleplayer is not playable for now.']],['Gameplay changes',['Male restroom mirror: there\'s a new Interact button at the mirror that plays a short cutscene. Your reflection starts moving on its own. Something isn\'t right.','Administrators Office: the door is now locked during the daytime.','New background music: The Exorcist Horror Soundtrack joins the playlist.','Hospital map: the Leave map button now sits next to the chat icon, so it no longer covers the X button on puzzles.']],['Behind the scenes',['Firebase rules updated to support multiplayer rooms.','Developer mode is no longer accessible to regular players.','Developers: new Who\'s online section shows which players are online right now.','Developers: failed admin login attempts are recorded and listed under Player log > Admin logins.']]]},
  {v:'v17',d:'Dec 4, 2026',n:['Added this Updates button.']},
  {v:'v16',d:'Dec 4, 2026',n:['Online accounts: create an account or log in, or play as a guest.','Chapter 1 progress is saved to your account, and Continue shows it.']},
@@ -3133,7 +3162,7 @@ function renderProfile(g){
 async function showLog(){$('#plog').hidden=false;await loadLog()}
 $('#dplog').onclick=()=>{LOGVIEW=null;showLog()};$('#plr').onclick=showLog;$('#plad').onclick=()=>{LOGVIEW='__admin';showLog()};$('#plx').onclick=()=>{$('#plog').hidden=true};
 $('#plc').onclick=async()=>{if(!confirm('Clear the whole player log?'))return;ls.del(LOGK);try{await admFetch(LOGP+'.json',{method:'DELETE'})}catch(x){}showLog()};
-function updatesHTML(){return 'UPDATES<div class="upl"><button class="vbtn" id="vb1" type="button">&#128226; Version 1.1.0</button>'+UPDATES.map(u=>'<h4>'+u.v+(u.d?' &middot; '+u.d:'')+'</h4>'+(u.g?u.g.map(x=>'<h5>'+x[0]+'</h5><ul>'+x[1].map(t=>'<li>'+t+'</li>').join('')+'</ul>').join(''):'<ul>'+u.n.map(t=>'<li>'+t+'</li>').join('')+'</ul>')).join('')+'</div>'}
+function updatesHTML(){return 'UPDATES<div class="upl"><button class="vbtn" id="vb1" type="button">&#128226; Version 1.1.0</button><button class="vbtn" id="vb2" type="button">&#128226; Version 1.1.2</button>'+UPDATES.map(u=>'<h4>'+u.v+(u.d?' &middot; '+u.d:'')+'</h4>'+(u.g?u.g.map(x=>'<h5>'+x[0]+'</h5><ul>'+x[1].map(t=>'<li>'+t+'</li>').join('')+'</ul>').join(''):'<ul>'+u.n.map(t=>'<li>'+t+'</li>').join('')+'</ul>')).join('')+'</div>'}
 </script>
 <script>
 /* ---- Global chat (main menu) ----
