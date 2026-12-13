@@ -516,6 +516,7 @@ const HZH=.6,HIDE_REACH=.75;let hid=false,hideK=0,hx=0;
 const leeBase=new THREE.Color(0xd8d2c4),leeDark=new THREE.Color(0x4a4842);
 /* ---------- multiplayer: other players inside this map (talks to the game page through postMessage) ---------- */
 const RM={},_rc=new THREE.Color();let rmAny=false,lastSend=0,lastPx=px;
+try{window.SB_MAP={lee,leeMat,RM,LEE}}catch(e){}
 const rmPose=(r,f)=>r.tex.offset.set((f%LEE.cols)/LEE.cols,1-(Math.floor(f/LEE.cols)+1)/LEE.rows);
 const rmW=(r,f)=>r.skd?skFrame(r.tex,r.skd,skWalk(r.skd,f)):rmPose(r,f),rmI=r=>r.skd?skFrame(r.tex,r.skd,0):rmPose(r,LEE.idle);
 function rmBuild(r,sk){   /* (re)make this player's quads for the chosen character sheet */
@@ -2392,5 +2393,6 @@ if(location.hash==='#bg'){
 }
 })();
 </script>
+<script src="../assets/model/schoolboy.js"></script>
 </body>
 </html>

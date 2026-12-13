@@ -376,10 +376,10 @@ nav button:hover,nav button:focus-visible,nav button.sel{color:var(--blood)}
 #invx .ixg i{aspect-ratio:1;border:1px solid #4a4640;background:rgba(255,255,255,.03)}
 #invx .ixe{margin-top:max(8px,1.2cqw);font-size:max(11px,1.1cqw);letter-spacing:.1em;opacity:.55}
 #invx .ixsk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(6px,.8cqw)}
+#invx .ixsk.one{grid-template-columns:minmax(0,max(120px,13cqw));justify-content:center}
 #invx .ixsc{display:flex;flex-direction:column;align-items:center;gap:.4em;padding:max(4px,.5cqw);background:rgba(255,255,255,.03);border:1px solid #4a4640;transition:border-color .2s,background .2s}
 #invx .ixsc canvas{display:block;width:80%;aspect-ratio:63/112;background:linear-gradient(#8e9997,#5b6564)}
 #invx .ixsc span{max-width:100%;text-align:center;line-height:1.2;overflow-wrap:anywhere;font-size:max(9px,.75cqw);letter-spacing:.05em}
-#invx .ixsc:hover,#invx .ixsc:focus-visible{border-color:#8a1c1c;outline:none}
 #invx .ixsc.on{border-color:#a52a2a;background:rgba(138,28,28,.3);color:#fff}
 @media (prefers-reduced-motion:reduce){#invx,#invx .ixr,#invx .ixt,#invx .ixx i{transition:none}#invx .ixrb{animation:none}}
 @container (max-width:900px){
@@ -2269,7 +2269,7 @@ function monasteryMap(){
   const o=document.createElement('div');o.id='monMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#050606';
   o.innerHTML='<iframe title="Monastery Legacy" sandbox="allow-scripts" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050606"></iframe>'
    +'<div id="monHud" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 54px));font:12px/1.5 \'Courier New\',monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000"></div>'
-   +'<button id="monLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Leave map</button>';
+   +'<button id="monLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Main menu</button>';
   document.body.appendChild(o);
   const fr=o.querySelector('iframe');fr.onload=()=>{try{fr.focus()}catch(e){}MP.prSent='';MP.skSent={};hospSend()};MONF=fr;MP.mon=1;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;MP.prSent='';MP.skSent={};fr.src=MON_URL;
   try{if(typeof master!=='undefined'&&master)master.gain.value=0;if(typeof mus!=='undefined'&&mus){mus.volume=0;mus.pause()}}catch(x){}   // the monastery is silent apart from the Saint: menu music and sfx off
@@ -2287,7 +2287,7 @@ function santaMap(){
   const o=document.createElement('div');o.id='santaMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#050606';
   o.innerHTML='<iframe title="Santa\'s Cove" sandbox="allow-scripts" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050606"></iframe>'
    +'<div id="santaHud" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 54px));font:12px/1.5 \'Courier New\',monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000"></div>'
-   +'<button id="santaLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Leave map</button>';
+   +'<button id="santaLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Main menu</button>';
   document.body.appendChild(o);
   const fr=o.querySelector('iframe');fr.onload=()=>{try{fr.focus()}catch(e){}MP.prSent='';MP.skSent={};hospSend()};SANTAF=fr;MP.santa=1;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;MP.prSent='';MP.skSent={};fr.src=SANTA_URL+(muted?'#muted':'');
   try{if(typeof master!=='undefined'&&master)master.gain.value=0;if(typeof mus!=='undefined'&&mus){mus.volume=0;mus.pause()}}catch(x){}   // the map has its own sound: menu music and sfx off
@@ -2303,7 +2303,7 @@ function vesperMap(){
   const o=document.createElement('div');o.id='vesperMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#050606';
   o.innerHTML='<iframe title="Vesper Institute, East Wing" sandbox="allow-scripts" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050606"></iframe>'
    +'<div id="vesperHud" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 54px));font:12px/1.5 \'Courier New\',monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000"></div>'
-   +'<button id="vesperLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Leave map</button>';
+   +'<button id="vesperLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Main menu</button>';
   document.body.appendChild(o);
   const fr=o.querySelector('iframe');fr.onload=()=>{try{fr.focus()}catch(e){}MP.prSent='';MP.skSent={};hospSend()};VESPERF=fr;MP.vesper=1;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;fr.src=VESPER_URL;
   try{if(typeof master!=='undefined'&&master)master.gain.value=0;if(typeof mus!=='undefined'&&mus){mus.volume=0;mus.pause()}}catch(x){}   // the map has its own sound: menu music and sfx off
@@ -2317,7 +2317,7 @@ function hospitalMap(){
   const o=document.createElement('div');o.id='hospMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#050606';
   o.innerHTML='<iframe title="Abandoned Hospital" sandbox="allow-scripts" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050606"></iframe>'
    +'<div id="hospHud" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 54px));font:12px/1.5 \'Courier New\',monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000"></div>'
-   +'<button id="hospLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Leave map</button>';
+   +'<button id="hospLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Main menu</button>';
   document.body.appendChild(o);
   try{if(window.UNSEEN_JUMPSCARE)UNSEEN_JUMPSCARE.preload()}catch(e){}   // load three.js for the entity jumpscare
   const fr=o.querySelector('iframe');fr.onload=()=>{fr.focus();MP.prSent='';MP.skSent={};hospSend()};HOSPF=fr;MP.hosp=1;MP.lives=HLIVES;MP.over=0;MP.caughtAt=0;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;MP.prSent='';MP.skSent={};fr.src=HOSP_URL;
@@ -2751,13 +2751,13 @@ const INV_TITLES={acc:'Accessories',avt:'Avatar',lod:'Loadout',shp:'Shop'};
 let invTab=null;
 const invOpen=()=>$('#invx').classList.contains('open');
 function invDrawMain(){const d=()=>{if(!invOpen())return;if(!pfThumb($('#ixp'),SKIN))setTimeout(d,400)};d()}
-function invThumbs(){document.querySelectorAll('#ixrb .ixsc canvas').forEach((cv,i)=>{const d=()=>{if(!cv.isConnected)return;if(!pfThumb(cv,i))setTimeout(d,400)};d()})}
+function invThumbs(){document.querySelectorAll('#ixrb .ixsc canvas').forEach(cv=>{const d=()=>{if(!cv.isConnected)return;if(!pfThumb(cv,SKIN))setTimeout(d,400)};d()})}
 const invSlots=n=>'<div class="ixg">'+'<i></i>'.repeat(n)+'</div>';
 function invBody(t){
  if(t=='acc')return '<div class="ixs">Accessories</div>'+invSlots(8)+'<div class="ixe">No accessories yet.</div>';
  if(t=='lod')return '<div class="ixs">Weapons</div>'+invSlots(4)+'<div class="ixe">Your loadout is empty.</div>';
  if(t=='shp')return '<div class="ixs">Shop</div><div class="ixe">The shop is coming soon.</div>';
- return '<div class="ixs">Choose your look</div><div class="ixsk">'+SKINS.map((k,i)=>'<button class="ixsc'+(i==SKIN?' on':'')+'" type="button" data-s="'+i+'" aria-pressed="'+(i==SKIN)+'"><canvas width="126" height="224"></canvas><span>'+mpEsc(k.n)+'</span></button>').join('')+'</div>';
+ return '<div class="ixs">Current skin</div><div class="ixsk one"><div class="ixsc on"><canvas width="126" height="224"></canvas><span>'+mpEsc((SKINS[SKIN]||SKINS[0]).n)+'</span></div></div>';
 }
 function invTabSet(t){
  if(t&&t===invTab)t=null;   // tapping the open tab again closes its panel
@@ -2770,11 +2770,6 @@ function invTabSet(t){
  body.style.animation='none';void body.offsetWidth;body.style.animation='';   // replay the fade-in when switching tabs
  if(t=='avt'){
   invThumbs();
-  body.querySelectorAll('.ixsc').forEach(b=>b.onclick=()=>{
-   blip(70,.5,.2);SKIN=+b.dataset.s;ls.set('unseen_skin',String(SKIN));
-   body.querySelectorAll('.ixsc').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-   invDrawMain();
-  });
  }
  r.classList.add('open');
 }
@@ -3521,7 +3516,7 @@ function hospGameOver(){   // out of lives: dark screen over the map (the chat i
  const m=document.getElementById('hospMap');if(!m||m.querySelector('#hospOver'))return;
  const o=document.createElement('div');o.id='hospOver';
  o.style.cssText='position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(5,4,3,.95);color:#b9ad9a;font-family:"Courier New",monospace';
- o.innerHTML='<div style="font-size:clamp(28px,7vw,54px);letter-spacing:.08em;color:#c24a4a">YOU DIED</div><div style="font-size:15px;color:#8d877c;max-width:36ch;line-height:1.5">It caught you for the third time. You have no lives left.</div><button type="button" style="font:inherit;font-size:16px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;padding:10px 22px;cursor:pointer;margin-top:6px">Leave map</button>';
+ o.innerHTML='<div style="font-size:clamp(28px,7vw,54px);letter-spacing:.08em;color:#c24a4a">YOU DIED</div><div style="font-size:15px;color:#8d877c;max-width:36ch;line-height:1.5">It caught you for the third time. You have no lives left.</div><button type="button" style="font:inherit;font-size:16px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;padding:10px 22px;cursor:pointer;margin-top:6px">Main menu</button>';
  o.querySelector('button').onclick=()=>{const b=document.getElementById('hospLeave');if(b)b.click()};
  m.appendChild(o);
 }
@@ -3908,4 +3903,5 @@ addEventListener('keydown',e=>{if(!journalOpen)return;const k=e.key.toLowerCase(
 
 
 
+<script src="assets/model/schoolboy.js"></script>
 </body></html>

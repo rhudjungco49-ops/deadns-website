@@ -1808,6 +1808,7 @@ function entUpdate(dt,t){
    page, which sends back {t:'mp'} (the other players, who hosts Santa, everybody's progress) and {t:'skin'} (character sprite sheets).
    Standalone, nothing happens. */
 const SKS={},RM={},rmC=new THREE.Color(),BASE_C=new THREE.Color(0x808488),REF_C=new THREE.Color(0xd8d2c4);
+try{window.SB_MAP={lee,leeMat,RM,LEE}}catch(e){}
 let curSk=null,mySk=-1,rmDirty=false;
 /* the game's skin tint, scaled to this map's darker character lighting (no tint = exactly the usual look) */
 const skTint=(out,c)=>{out.setHex(c&0xffffff);return out.setRGB(Math.min(1,BASE_C.r*out.r/REF_C.r),Math.min(1,BASE_C.g*out.g/REF_C.g),Math.min(1,BASE_C.b*out.b/REF_C.b));};
@@ -1921,5 +1922,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;SM.tick(dt,modal
 setArea('hallS',null,15);requestAnimationFrame(loop);
 })();
 </script>
+<script src="../assets/model/schoolboy.js"></script>
 </body>
 </html>

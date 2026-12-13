@@ -909,6 +909,7 @@ function mpSkin(d){if(!d||typeof d.src!=='string'||d.src.slice(0,11)!=='data:ima
   const img=new Image();img.onload=()=>{const tex=new THREE.Texture(img);tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;tex.repeat.set(1/d.cols,1);tex.needsUpdate=true;
     SKS[d.sk]={tex,cols:d.cols,N:d.cols-1,hs:Math.max(.8,Math.min(1.3,+d.hs||1))};if(d.sk===mySk)setLocalSkin(d.sk);rmDirty=true;draw();};img.src=d.src;}
 const RM={},_rc=new THREE.Color();let rmDirty=false,lastSend=0,lastPx=px;
+try{window.SB_MAP={lee,leeMat,RM,LEE}}catch(e){}
 const rmPose=(r,f)=>r.tex.offset.set((f%LEE.cols)/LEE.cols,1-(Math.floor(f/LEE.cols)+1)/LEE.rows);
 const rmW=(r,f)=>r.skd?skFrame(r.tex,r.skd,skWalk(r.skd,f)):rmPose(r,f),rmI=r=>r.skd?skFrame(r.tex,r.skd,0):rmPose(r,LEE.idle);
 function rmBuild(r,sk){   /* (re)make this player's quads for the chosen character sheet */
@@ -2132,5 +2133,6 @@ againBtn.addEventListener('click', start);
 
 })();
 </script>
+<script src="../assets/model/schoolboy.js"></script>
 </body>
 </html>
