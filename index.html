@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UNSEEN</title>
+<title>Dyspnoia</title>
 <style>
 :root{--ink:#2b2926;--blood:#8a1c1c;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -10,7 +10,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"SimSun","Noto
 #stage{position:relative;width:min(100vw,calc(100vh*1672/941));aspect-ratio:1672/941;container-type:inline-size;background:#000;overflow:hidden;user-select:none}
 #pic{position:absolute;inset:0;opacity:0;transition:opacity 3.5s ease}
 #stage.on #pic{opacity:1;animation:fl 7s infinite 4s}
-#ttl{position:absolute;left:6.4%;top:30%;width:25.5%;height:auto;overflow:visible;mix-blend-mode:multiply;pointer-events:none;transition:opacity .6s}
+#ttl{position:absolute;left:6.4%;top:30.95%;width:25.5%;height:auto;overflow:visible;mix-blend-mode:multiply;pointer-events:none;transition:opacity .6s}
 #stage:has(#modal.open) #ttl{opacity:0}
 .sc,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sc{opacity:0;transition:opacity 3s ease;transform:scale(1.04);filter:blur(1.8px) brightness(1.06) contrast(.94)}
@@ -269,18 +269,9 @@ nav button:hover,nav button:focus-visible,nav button.sel{color:var(--blood)}
 #modal .idbc svg{width:13cqw;height:2.6cqw}
 #modal .idbc span{font-size:max(7px,1.3cqw)}
 #modal .idst{right:2cqw;bottom:2.2cqw;padding:.2cqw .8cqw;border-width:.22cqw;font-size:max(8px,1.9cqw)}
-#modal .sks{max-width:92cqw;gap:.6cqw;margin-top:.6cqw}
-#modal .sks button{padding:.5cqw .7cqw .4cqw;min-width:6.5cqw;font-size:max(7px,1.15cqw);gap:.2cqw}
-#modal .sks button canvas{width:3.4cqw;height:6cqw}
 #modal button.pfx{width:max(32px,5cqw);height:max(32px,5cqw);font-size:max(20px,3.4cqw)}
 }
 #modal button.pfx{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));margin:0;width:max(40px,3.4cqw);height:max(40px,3.4cqw);padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:max(22px,2.4cqw);line-height:1;z-index:2}
-#modal .sks{display:flex;flex-wrap:wrap;gap:.7cqw;justify-content:center;max-width:64cqw;margin:.8cqw auto 0}
-#modal .sks button{position:relative;margin:0;padding:.5cqw .6cqw .4cqw;display:flex;flex-direction:column;align-items:center;gap:.3cqw;font-size:max(10px,1.05cqw);min-width:6cqw;border-color:#4a4640;background:linear-gradient(#3a3f3e,#232625)}
-#modal .sks button canvas{width:3.2cqw;height:5.7cqw}
-#modal .sks button:hover{border-color:#8d8678;background:linear-gradient(#444948,#2a2d2c)}
-#modal .sks button.sel{border-color:#cfc9bd;background:linear-gradient(#4c5251,#2c302f)}
-#modal .sks button.sel::after{content:"";position:absolute;top:-.55cqw;left:50%;width:3.4cqw;height:1.1cqw;transform:translateX(-50%) rotate(-5deg);background:rgba(214,204,170,.6)}
 /* ---- Multiplayer: room browser + lobby ---- */
 #modal.mpv{background:rgba(9,8,8,.98)}
 #modal.mpv>div{width:100%}
@@ -333,6 +324,77 @@ nav button:hover,nav button:focus-visible,nav button.sel{color:var(--blood)}
 #modal #frlob>button{width:100%;margin:0!important}
 #modal .lfoot{display:flex;justify-content:center;align-items:center;gap:1.2cqw;margin-top:1.4cqw}
 #modal .lfoot small{margin:0;font-size:max(11px,1.1cqw);letter-spacing:.14em;opacity:.6}
+/* ---- Multiplayer screens: Start game / Create room / Back are always in view ----
+   The stage is a fixed-shape box with overflow hidden. On phones the px size floors above make the room list and the lobby taller than the stage,
+   so the footer buttons were pushed off the bottom and could not be tapped. These screens are now a column: title, a middle that scrolls
+   when it has to, and a footer that stays pinned. */
+#modal.mpv{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:max(8px,1.4cqw) max(10px,env(safe-area-inset-right)) max(20px,calc(env(safe-area-inset-bottom) + 8px)) max(10px,env(safe-area-inset-left))}   /* bottom room keeps the footer clear of the 'players online' line */
+#modal.mpv>div>div{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch}
+#modal.mpv #mt #mt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch}
+#modal.mpv #mt>small{flex:none}
+#modal.mpv #mc #mc{flex:none;align-self:center;margin-top:max(6px,1cqw)}
+#modal.mpv .mpw{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:min(100%,max(60cqw,480px));margin:max(6px,1.2cqw) auto 0}
+#modal.mpv .mpw>*{flex:none}
+#modal.mpv .mpl{flex:1 1 20cqw;height:auto;min-height:72px}
+#modal.mpv .lob{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#6d6860 transparent;width:min(100%,max(62cqw,520px));margin:max(6px,1.2cqw) auto 0}
+#modal.mpv .lfoot{flex:none;margin-top:max(8px,1.2cqw);padding-bottom:2px}
+#modal.mpv .lfoot #mps,#modal.mpv .mpb #mpc{min-height:40px}
+/* ---- Inventory (main menu button): character in the middle, tabs on the left, the chosen tab slides in on the right ---- */
+#invx{z-index:7;display:block;padding:0;text-align:left;font-size:max(12px,1.3cqw);line-height:1.4;letter-spacing:.08em;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s;background:radial-gradient(ellipse 62% 72% at 50% 60%,#2b1614 0%,#170e0d 46%,#080706 100%)}
+#invx.open{opacity:1;pointer-events:auto}
+#invx::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+#invx button{margin:0;font:inherit;color:#cfc9bd;cursor:pointer}
+#invx .ixback{position:absolute;z-index:3;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:.7em;height:max(36px,3.4cqw);padding:0 1.3em;background:rgba(8,7,6,.7);border:1px solid #4a4640;font-size:max(11px,1.15cqw);letter-spacing:.18em;text-transform:uppercase}
+#invx .ixback:hover,#invx .ixback:focus-visible{border-color:#8a1c1c;color:#ece8e0;outline:none}
+#invx .ixl{position:absolute;z-index:2;left:max(14px,3.2cqw);top:50%;transform:translateY(-50%);width:max(160px,21cqw);display:flex;flex-direction:column;gap:max(8px,1cqw)}
+#invx .ixh{margin:0 0 max(2px,.4cqw);font-size:max(11px,1.1cqw);letter-spacing:.42em;text-transform:uppercase;color:#a52a2a}
+#invx .ixt{display:flex;align-items:center;gap:.9em;width:100%;height:max(44px,5.2cqw);padding:0 1.1em;background:rgba(10,9,8,.72);border:1px solid #4a4640;text-align:left;font-size:max(12px,1.4cqw);letter-spacing:.18em;text-transform:uppercase;transition:background .2s,border-color .2s,color .2s,transform .2s}
+#invx .ixt svg{flex:none;width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+#invx .ixt:hover,#invx .ixt:focus-visible{border-color:#8a1c1c;color:#ece8e0;outline:none;transform:translateX(.4cqw)}
+#invx .ixt.on{background:rgba(138,28,28,.3);border-color:#a52a2a;color:#fff;transform:translateX(.4cqw)}
+#invx .ixm{position:absolute;z-index:1;left:50%;top:0;bottom:0;width:30cqw;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#invx .ixlv{text-align:center;margin-bottom:max(10px,2cqw)}
+#invx .ixlb{font-size:max(11px,1.1cqw);letter-spacing:.42em;text-transform:uppercase;opacity:.65}
+#invx .ixlv b{display:block;font-weight:400;font-size:max(30px,4.4cqw);line-height:1.05;color:#ece8e0;letter-spacing:.06em}
+#invx .ixx{width:max(120px,14cqw);height:max(4px,.45cqw);margin:.5cqw auto 0;background:#2a2724}
+#invx .ixx i{display:block;height:100%;width:0;background:#a52a2a;transition:width .6s}
+#invx .ixlv em{display:block;font-style:normal;font-size:max(10px,1cqw);letter-spacing:.14em;opacity:.55;margin-top:.5cqw}
+#invx .ixch{position:relative;display:flex;justify-content:center}
+#invx .ixch canvas{position:relative;z-index:1;display:block;height:max(150px,30cqw);aspect-ratio:224/397;width:auto;filter:drop-shadow(0 .8cqw 1.2cqw rgba(0,0,0,.7))}
+#invx .ixch::after{content:"";position:absolute;left:50%;bottom:-1.3cqw;width:20cqw;height:3.6cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(165,42,42,.5) 0%,rgba(165,42,42,.14) 45%,transparent 72%)}
+#invx .ixn{margin-top:max(14px,2.4cqw);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:max(12px,1.4cqw);letter-spacing:.2em;color:#cfc9bd}
+#invx .ixr{position:absolute;z-index:2;right:max(14px,3.2cqw);top:50%;width:max(220px,28cqw);height:min(86%,max(260px,44cqw));display:flex;flex-direction:column;background:rgba(10,9,8,.88);border:1px solid #4a4640;box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.6);visibility:hidden;transform:translate(calc(100% + max(14px,3.2cqw) + 3cqw),-50%);transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s linear .45s}
+#invx .ixr.open{visibility:visible;transform:translate(0,-50%);transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#invx .ixrh{flex:none;display:flex;align-items:center;justify-content:space-between;padding:max(8px,.9cqw) max(12px,1.4cqw);border-bottom:1px solid #3a3733}
+#invx .ixrh b{font-weight:400;font-size:max(12px,1.3cqw);letter-spacing:.22em;text-transform:uppercase;color:#ece8e0}
+#invx .ixrx{width:max(28px,2.6cqw);height:max(28px,2.6cqw);padding:0;background:none;border:1px solid #4a4640;font-size:max(16px,1.8cqw);line-height:1}
+#invx .ixrx:hover,#invx .ixrx:focus-visible{border-color:#8a1c1c;color:#ece8e0;outline:none}
+#invx .ixrb{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#6d6860 transparent;padding:max(10px,1.4cqw);animation:ixin .35s ease}
+@keyframes ixin{from{opacity:0;transform:translateX(1.2cqw)}to{opacity:1;transform:none}}
+#invx .ixs{margin:0 0 max(6px,.8cqw);font-size:max(10px,1cqw);letter-spacing:.24em;text-transform:uppercase;opacity:.62}
+#invx .ixg{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(40px,5.6cqw),1fr));gap:max(6px,.8cqw)}
+#invx .ixg i{aspect-ratio:1;border:1px solid #4a4640;background:rgba(255,255,255,.03)}
+#invx .ixe{margin-top:max(8px,1.2cqw);font-size:max(11px,1.1cqw);letter-spacing:.1em;opacity:.55}
+#invx .ixsk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(6px,.8cqw)}
+#invx .ixsc{display:flex;flex-direction:column;align-items:center;gap:.4em;padding:max(4px,.5cqw);background:rgba(255,255,255,.03);border:1px solid #4a4640;transition:border-color .2s,background .2s}
+#invx .ixsc canvas{display:block;width:80%;aspect-ratio:63/112;background:linear-gradient(#8e9997,#5b6564)}
+#invx .ixsc span{max-width:100%;text-align:center;line-height:1.2;overflow-wrap:anywhere;font-size:max(9px,.75cqw);letter-spacing:.05em}
+#invx .ixsc:hover,#invx .ixsc:focus-visible{border-color:#8a1c1c;outline:none}
+#invx .ixsc.on{border-color:#a52a2a;background:rgba(138,28,28,.3);color:#fff}
+@media (prefers-reduced-motion:reduce){#invx,#invx .ixr,#invx .ixt,#invx .ixx i{transition:none}#invx .ixrb{animation:none}}
+@container (max-width:900px){
+#modal.mpv .lob,#modal.mpv .lcol{gap:8px}
+#modal.mpv .lcard{padding:8px 10px 10px}
+#modal.mpv .lcard>small,#modal.mpv .lhd{margin-bottom:6px}
+#modal.mpv .lcode i{height:max(5.6cqw,32px);max-width:max(5.6cqw,36px);font-size:max(18px,3.3cqw)}
+#modal.mpv .lplr li{height:max(3.3cqw,26px);min-height:26px}
+#modal.mpv .lvis{margin-top:6px}
+#modal.mpv .lnote{margin-top:4px}
+#modal.mpv #frlob{max-height:96px}
+}
+@container (max-width:520px){
+#modal.mpv .lob{grid-template-columns:1fr}
+}
 #acct button{background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer;margin-left:.8em;padding:0}
 
 /* ---- Global chat (main menu) ---- */
@@ -453,16 +515,17 @@ nav button:hover,nav button:focus-visible,nav button.sel{color:var(--blood)}
 #fmb .em{padding:14px 12px;opacity:.6}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="brush"><feTurbulence baseFrequency=".03 .35" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter></svg>
-<div id="rot"><div><i>&#128241;</i>Please rotate your device<small>UNSEEN is played in landscape.</small></div></div>
+<div id="rot"><div><i>&#128241;</i>Please rotate your device<small>Dyspnoia is played in landscape.</small></div></div>
 <div id="wrap"><div id="stage">
-<div id="pic"><div id="scenes"><img class="sc" data-i="0" alt="" src="assets/images/image-001-4c931db160.jpg"><img class="sc" data-i="1" alt="" src="assets/images/image-002-4c931db160.jpg"><img class="sc" data-i="2" alt="" src="assets/images/image-003-4c931db160.jpg"><img class="sc" data-i="3" alt="" src="assets/images/image-004-4c931db160.jpg"><img class="sc" data-i="4" alt="" src="assets/images/image-005-4c931db160.jpg"><img class="sc" data-i="5" alt="" src="assets/images/image-006-4c931db160.jpg"><div id="gb"></div></div><div id="wv"></div><img id="ov" alt="" src="assets/images/image-007-3008b62344.webp"><svg id="ttl" viewBox="-60 -960 4847 1160" role="img" aria-label="UNSEEN" xmlns="http://www.w3.org/2000/svg"><defs><filter id="ttlf" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="11" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="2" seed="4" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -12 8.1" result="h"/><feComposite in="d" in2="h" operator="in" result="e"/><feTurbulence type="fractalNoise" baseFrequency=".004 .02" numOctaves="2" seed="2" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .52  0 0 0 0 .08  0 0 0 0 .08  0 0 0 1.4 -.1" result="tc"/><feComposite in="tc" in2="e" operator="in" result="ink"/><feMerge><feMergeNode in="e"/><feMergeNode in="ink"/></feMerge></filter><linearGradient id="ttlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a2323"/><stop offset=".55" stop-color="#7d1818"/><stop offset="1" stop-color="#6a1313"/></linearGradient></defs><path d="M-30 -900H4757M-30 120H4757" stroke="#5d1a1a" stroke-width="7" opacity=".55" fill="none"/><path d="M521 -708 638 -694 640 -312C642 -128 576 -54 453 -54C337 -54 273 -121 273 -305V-401C273 -501 273 -600 274 -699L374 -708V-741H39V-708L128 -700C131 -600 131 -500 131 -401V-290C131 -63 245 19 412 19C585 19 680 -83 682 -304L685 -694L786 -708V-741H521Z M1497 4H1569V-695L1668 -708V-741H1397V-708L1528 -695V-450L1531 -188L1152 -741H930V-708L1013 -700L1023 -685V-46L926 -33V0H1196V-33L1071 -46V-261L1063 -627Z M2050 19C2226 19 2328 -68 2328 -198C2328 -307 2276 -366 2125 -432L2075 -454C2002 -486 1960 -525 1960 -596C1960 -675 2022 -719 2111 -719C2141 -719 2164 -715 2188 -704L2231 -547H2284L2291 -703C2239 -739 2173 -759 2095 -759C1944 -759 1836 -686 1836 -555C1836 -441 1904 -375 2033 -318L2079 -298C2169 -259 2199 -223 2199 -154C2199 -70 2139 -22 2037 -22C1994 -22 1962 -27 1927 -42L1884 -205H1831L1825 -41C1881 -4 1968 19 2050 19Z M2992 -548H3045L3043 -741H2485V-708L2580 -699C2581 -597 2581 -496 2581 -394V-346C2581 -243 2581 -141 2580 -42L2485 -33V0H3063L3064 -199H3012L2972 -37H2725C2724 -140 2724 -245 2724 -359H2874L2888 -259H2933V-500H2888L2874 -395H2724C2724 -502 2724 -604 2725 -703H2953Z M3728 -548H3781L3779 -741H3221V-708L3316 -699C3317 -597 3317 -496 3317 -394V-346C3317 -243 3317 -141 3316 -42L3221 -33V0H3799L3800 -199H3748L3708 -37H3461C3460 -140 3460 -245 3460 -359H3610L3624 -259H3669V-500H3624L3610 -395H3460C3460 -502 3460 -604 3461 -703H3689Z M4521 4H4593V-695L4692 -708V-741H4421V-708L4552 -695V-450L4555 -188L4176 -741H3954V-708L4037 -700L4047 -685V-46L3950 -33V0H4220V-33L4095 -46V-261L4087 -627Z" fill="url(#ttlg)" stroke="#7a1717" stroke-width="16" stroke-linejoin="round" filter="url(#ttlf)"/></svg></div>
+<div id="pic"><div id="scenes"><img class="sc" data-i="0" alt="" src="assets/images/image-001-4c931db160.jpg"><img class="sc" data-i="1" alt="" src="assets/images/image-002-4c931db160.jpg"><img class="sc" data-i="2" alt="" src="assets/images/image-003-4c931db160.jpg"><img class="sc" data-i="3" alt="" src="assets/images/image-004-4c931db160.jpg"><img class="sc" data-i="4" alt="" src="assets/images/image-005-4c931db160.jpg"><img class="sc" data-i="5" alt="" src="assets/images/image-006-4c931db160.jpg"><div id="gb"></div></div><div id="wv"></div><img id="ov" alt="" src="assets/images/image-007-3008b62344.webp"><svg id="ttl" viewBox="-60 -960 5424 1392" role="img" aria-label="Dyspnoia" xmlns="http://www.w3.org/2000/svg"><defs><filter id="ttlf" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="11" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="2" seed="4" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -12 8.1" result="h"/><feComposite in="d" in2="h" operator="in" result="e"/><feTurbulence type="fractalNoise" baseFrequency=".004 .02" numOctaves="2" seed="2" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .52  0 0 0 0 .08  0 0 0 0 .08  0 0 0 1.4 -.1" result="tc"/><feComposite in="tc" in2="e" operator="in" result="ink"/><feMerge><feMergeNode in="e"/><feMergeNode in="ink"/></feMerge></filter><linearGradient id="ttlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a2323"/><stop offset=".55" stop-color="#7d1818"/><stop offset="1" stop-color="#6a1313"/></linearGradient></defs><path d="M-30 -900H5334M-30 352H5334" stroke="#5d1a1a" stroke-width="7" opacity=".55" fill="none"/><path d="M45 -708 140 -699C141 -597 141 -496 141 -390V-359C141 -245 141 -142 140 -42L45 -33V0H346C592 0 741 -141 741 -372C741 -602 601 -741 363 -741H45ZM285 -36C284 -139 284 -244 284 -359V-390C284 -498 284 -602 285 -704H348C504 -704 595 -588 595 -370C595 -161 504 -36 342 -36Z M1235 -507 1332 -497 1264 -290 1197 -104 1054 -498 1137 -507V-536H852V-507L908 -501L1136 51C1105 128 1073 180 1032 212L1017 194C992 165 965 144 930 144C895 144 860 162 854 201C857 245 906 271 958 271C1041 271 1107 212 1171 43L1372 -498L1439 -507V-536H1235Z M1743 16C1890 16 1974 -52 1974 -158C1974 -236 1931 -288 1827 -321L1771 -339C1694 -363 1671 -392 1671 -432C1671 -483 1711 -516 1778 -516C1808 -516 1831 -510 1856 -498L1887 -388H1938L1944 -507C1888 -536 1840 -552 1775 -552C1637 -552 1560 -480 1560 -382C1560 -301 1613 -251 1700 -224L1756 -205C1836 -181 1857 -151 1857 -107C1857 -51 1814 -20 1734 -20C1699 -20 1672 -26 1645 -37L1618 -160H1561L1556 -30C1613 0 1670 16 1743 16Z M2475 16C2607 16 2712 -93 2712 -271C2712 -449 2618 -552 2496 -552C2432 -552 2372 -528 2325 -474L2317 -541L2304 -550L2110 -495V-471L2189 -464C2191 -415 2192 -375 2192 -309V14L2190 224L2117 231V259H2411V231L2327 222L2325 13V-55C2369 -5 2420 16 2475 16ZM2327 -445C2366 -483 2398 -491 2433 -491C2516 -491 2567 -429 2567 -270C2567 -104 2508 -47 2427 -47C2388 -47 2358 -55 2327 -82Z M3271 0H3477V-30L3411 -36C3409 -93 3408 -177 3408 -235V-361C3408 -493 3348 -552 3256 -552C3190 -552 3131 -526 3064 -450L3058 -542L3045 -550L2849 -495V-471L2927 -464C2930 -415 2931 -376 2931 -310V-235C2931 -180 2930 -94 2929 -37L2857 -30V0H3132V-30L3068 -36L3066 -235V-417C3116 -464 3163 -484 3197 -484C3248 -484 3274 -454 3274 -370V-235L3272 -37L3202 -30V0Z M3887 16C4045 16 4159 -90 4159 -270C4159 -449 4035 -552 3887 -552C3740 -552 3616 -448 3616 -270C3616 -92 3728 16 3887 16ZM3887 -17C3806 -17 3759 -100 3759 -268C3759 -437 3806 -518 3887 -518C3968 -518 4015 -437 4015 -268C4015 -100 3968 -17 3887 -17Z M4444 -655C4486 -655 4520 -685 4520 -729C4520 -770 4486 -801 4444 -801C4402 -801 4368 -770 4368 -729C4368 -685 4402 -655 4444 -655ZM4379 0H4585V-30L4518 -36C4517 -94 4516 -180 4516 -235V-388L4520 -542L4507 -550L4300 -497V-473L4379 -466C4381 -418 4382 -375 4382 -308V-235L4380 -37L4308 -30V0Z M5154 15C5210 15 5246 -5 5270 -53L5253 -67C5235 -41 5223 -34 5208 -34C5186 -34 5174 -48 5174 -95V-356C5174 -494 5116 -552 4983 -552C4842 -552 4760 -496 4747 -406C4755 -376 4777 -360 4808 -360C4842 -360 4870 -382 4874 -439L4883 -512C4903 -516 4920 -518 4938 -518C5015 -518 5043 -488 5043 -381V-327L4933 -298C4781 -255 4731 -204 4731 -118C4731 -34 4791 16 4875 16C4951 16 4992 -16 5046 -74C5059 -18 5093 15 5154 15ZM5043 -104C4994 -57 4965 -45 4938 -45C4889 -45 4857 -75 4857 -136C4857 -203 4894 -248 4965 -277C4985 -284 5013 -293 5043 -301Z" fill="url(#ttlg)" stroke="#7a1717" stroke-width="16" stroke-linejoin="round" filter="url(#ttlf)"/></svg></div>
 <nav aria-label="Main menu">
 <button style="top:51.9%" data-a="play">Play</button>
-<button style="top:57.9%" data-a="ach">Achievements</button>
-<button style="top:63.9%" data-a="set">Settings</button>
-<button style="top:69.9%" data-a="upd">Updates</button>
-<button style="top:75.9%" data-a="cred">Credits</button>
-<button style="top:81.9%" data-a="fb">Feedback</button>
+<button style="top:57.5%" data-a="inv">Inventory</button>
+<button style="top:63.1%" data-a="ach">Achievements</button>
+<button style="top:68.7%" data-a="set">Settings</button>
+<button style="top:74.3%" data-a="upd">Updates</button>
+<button style="top:79.9%" data-a="cred">Credits</button>
+<button style="top:85.5%" data-a="fb">Feedback</button>
 </nav>
 <div id="tag">created by KuyaRhud</div>
 <div id="cd" aria-live="off"><small>Next update in</small><b id="cdt">120:00:00</b></div>
@@ -470,11 +533,12 @@ nav button:hover,nav button:focus-visible,nav button.sel{color:var(--blood)}
 <div id="gchat" class="min"><button id="gcbar" type="button" aria-expanded="false" aria-controls="gcbody" title="Global chat"><span>Global chat</span><i id="gcdot"></i><em id="gcarr">&lt;</em></button><div id="gcbody"><div id="gcmsgs" role="log" aria-live="polite"></div><form id="gcf" autocomplete="off"><input id="gci" maxlength="120" placeholder="Say something..." aria-label="Chat message" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button id="gcs" type="submit">Send</button></form><div id="gcst"><span id="gcsm"></span><button id="gcmu" type="button" hidden>Unmute all</button></div></div></div>
 <div id="vig"></div><div id="grain"></div>
 <div class="ov" id="modal"><div><div id="mt"></div><button id="mc">Back</button></div></div>
+<div class="ov" id="invx" role="dialog" aria-modal="true" aria-label="Inventory"><button class="ixback" id="ixback" type="button" aria-label="Back to main menu"><span aria-hidden="true">&larr;</span>Back</button><div class="ixl"><div class="ixh">Inventory</div><button class="ixt" type="button" data-t="acc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18V6h10v12"/><path d="M3 18h18"/><path d="M7 14h10"/></svg><span>Accessories</span></button><button class="ixt" type="button" data-t="avt" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 21c.6-4.4 3.6-6.5 7.5-6.5s6.9 2.1 7.5 6.5"/></svg><span>Avatar</span></button><button class="ixt" type="button" data-t="lod" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Loadout</span></button><button class="ixt" type="button" data-t="shp" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Shop</span></button></div><div class="ixm"><div class="ixlv"><div class="ixlb">Level</div><b id="ixlvn">1</b><div class="ixx"><i id="ixxp"></i></div><em id="ixxl"></em></div><div class="ixch"><canvas id="ixp" width="224" height="397" aria-label="Your character"></canvas></div><div class="ixn" id="ixnm"></div></div><aside class="ixr" id="ixr" aria-live="polite"><div class="ixrh"><b id="ixrt"></b><button class="ixrx" id="ixrx" type="button" aria-label="Close panel">&times;</button></div><div class="ixrb" id="ixrb"></div></aside></div>
 <div class="ov" id="story"><div id="sl"></div></div>
 <div class="ov" id="start"><div><b>Click to begin</b><small>Headphones recommended</small></div></div>
 </div></div>
 <div id="auth" class="hide"><form id="af" autocomplete="on" novalidate>
-<b>UNSEEN</b><div id="am"></div>
+<b>Dyspnoia</b><div id="am"></div>
 <input id="au" placeholder="Username" autocomplete="username" maxlength="16" autocapitalize="none" spellcheck="false">
 <input id="ap" type="password" placeholder="Password" autocomplete="current-password" maxlength="64">
 <input id="ap2" type="password" placeholder="Confirm password" autocomplete="new-password" maxlength="64" hidden>
@@ -585,6 +649,7 @@ async function lines(arr,gap=2600){const my=++LTOK,box=$('#sl');box.innerHTML=''
 async function act(a){
  if(!ready)return;blip(70,.5,.2);
  if(a=='play')playMenu();
+ else if(a=='inv')openInventory();
  else if(a=='multi'){mpMenu()}
  else if(a=='ach'){backTo=null;modal(achHTML())}
  else if(a=='new'){if(!STORY_OK){storyLocked();return}STORY_OK=false;logEvent('newgame');ready=false;window.BG3D_PAUSE=1;await chapter1();await hallway();musOn(.55);ready=true;window.BG3D_PAUSE=0;window.dispatchEvent(new Event('unseen:ch1end'))}
@@ -606,7 +671,7 @@ async function act(a){
  else if(a=='multi')modal('MULTIPLAYER<small>Coming soon.</small><small>Online play is still being built &mdash; stay tuned.</small>');
  else if(a=='fb')feedbackMenu();
  else if(a=='upd')updatesMenu();
-  else if(a=='cred'){backTo=null;modal('UNSEEN<br>created by KuyaRhud<small style="margin-top:1.6cqw">Music &ndash; Main menu</small><small>&ldquo;Nostalgic Place&rdquo; by Myuu</small><small>&ldquo;Dark Ambient&rdquo; by Mattia Cupelli</small><small>&ldquo;The Exorcist Horror Soundtrack&rdquo;</small><small style="margin-top:1.2cqw">Music &ndash; Chase</small><small>&ldquo;Creepy Vibes&rdquo; by FesliyanStudios.com</small><small style="margin-top:1.2cqw">Music &ndash; Santa&rsquo;s Cove</small><small>&ldquo;Jingle Bells (Horror Version)&rdquo; by Vivek Abhishek</small>')}
+  else if(a=='cred'){backTo=null;modal('Dyspnoia<br>created by KuyaRhud<small style="margin-top:1.6cqw">Music &ndash; Main menu</small><small>&ldquo;Nostalgic Place&rdquo; by Myuu</small><small>&ldquo;Dark Ambient&rdquo; by Mattia Cupelli</small><small>&ldquo;The Exorcist Horror Soundtrack&rdquo;</small><small style="margin-top:1.2cqw">Music &ndash; Chase</small><small>&ldquo;Creepy Vibes&rdquo; by FesliyanStudios.com</small><small style="margin-top:1.2cqw">Music &ndash; Santa&rsquo;s Cove</small><small>&ldquo;Jingle Bells (Horror Version)&rdquo; by Vivek Abhishek</small>')}
  else{ready=false;const s=$('#story');s.classList.remove('hide');await sleep(1600);await lines(['Thank you for playing.'],1800);s.classList.add('hide');ready=true}
 }
 
@@ -2083,30 +2148,28 @@ window.onMirrorInteract=async()=>{
 const MPDB='https://unseenproject-dce80-default-rtdb.asia-southeast1.firebasedatabase.app/unseen_rooms';
 const MPMAX=4,MPLIVE=12000,MPCH='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const MP={on:false,playing:false,code:'',id:Math.random().toString(36).slice(2,10),name:'',room:null,tm:0,fails:0,msg:''};
-const MPMAPS=[{hosp:1,name:'ABANDONED HOSPITAL'},{mon:1,name:'MONASTERY LEGACY'},{santa:1,name:"SANTA'S COVE"}];
-const MPMODES=['CLASSIC','ASYMMETRIC'];   // host-picked game mode: 0 classic (the AI entity), 1 asymmetric (one player is the entity)
-const mpMode=()=>((MP.room&&MP.room.mode)|0)===1?1:0;
-function mpEntId(){if(mpMode()!==1||!MP.room||typeof MP.room.ent!=='string'||!MP.room.ent)return'';const e=MP.room.ent;return mpLive().some(x=>x.id===e)?e:''}   // the player who is the entity (empty in Classic, or if they left)   // multiplayer maps: Abandoned Hospital + Monastery Legacy
+const MPMAPS=[{hosp:1,name:'ABANDONED HOSPITAL'},{mon:1,name:'MONASTERY LEGACY'},{santa:1,name:"SANTA'S COVE"},{vesper:1,name:'VESPER INSTITUTE, EAST WING'}];
+// multiplayer maps: Abandoned Hospital + Monastery Legacy
 const mpMapName=i=>{const m=MPMAPS[i]||MPMAPS[0];return m.name||FLOORS[m.f].cap.replace(/\\u2014/g,'-').replace(/\u2014/g,'-')};
 /* ---- Abandoned Hospital (3D map, multiplayer only) ----
    The map is stored in maps/hospital.html and opened on demand in a full-screen iframe. */
 let HOSP_URL='maps/hospital.html',HOSPF=null;
 const HOSP_TINT=[[0xd8d2c4,1],[0x9fb4d8,1],[0x4e4e52,1],[0xf2f6ff,.65],[0xd0675f,1],[0x6a7690,1],[0xa8b0bc,1],[0xc9a5b0,1]];   // skin -> [tint, opacity] for the 3D map
-const mpFrame=()=>MP.hosp?HOSPF:MP.mon?MONF:MP.santa?SANTAF:null;   // the iframe of the map being played (hospital or monastery)
+const mpFrame=()=>MP.hosp?HOSPF:MP.mon?MONF:MP.santa?SANTAF:MP.vesper?VESPERF:null;   // the iframe of the map being played (hospital or monastery)
 addEventListener('message',e=>{   // from the hospital / monastery map: this player's position (hs) and, hospital only, what this player has found/solved (hp)
  const d=e.data,F=mpFrame();if(!F||e.source!==F.contentWindow||!d)return;
- if(d.t==='hs'){MP.hs={a:String(d.a||'').slice(0,20),n:String(d.n||'').slice(0,40),x:Math.max(0,Math.min(200,+d.x||0)),fc:d.fc<0?-1:1,w:d.w?1:0,hd:d.hd?1:0}}
+ if(d.t==='hs'){MP.hs={a:String(d.a||'').slice(0,20),n:String(d.n||'').slice(0,40),x:Math.max(0,Math.min(200,+d.x||0)),z:Math.max(0,Math.min(20,+d.z||0)),fc:d.fc<0?-1:1,w:d.w?1:0,hd:d.hd?1:0}}
  else if(d.t==='puz'){if(MP.santa&&Object.prototype.hasOwnProperty.call(SANTA_PUZ,d.k))bellPay(d.k,BELL_PUZZLE,SANTA_PUZ[d.k]);return}
  else if(d.t==='win'){if(MP.santa)bellPay('escape',BELL_ESCAPE,'Escaped Santa\u2019s Cove');if(!MP.xpWon){MP.xpWon=1;try{xpAdd(150,'Escaped!')}catch(x){}}}   // this player got out of the map
- else if(d.t==='leave'){if(MP.mon||MP.santa){const lb=document.getElementById(MP.mon?'monLeave':'santaLeave');if(lb)lb.click()}return}   // the monastery's YOU DIED screen asks to leave
+ else if(d.t==='leave'){if(MP.mon||MP.santa||MP.vesper){const lb=document.getElementById(MP.mon?'monLeave':MP.santa?'santaLeave':'vesperLeave');if(lb)lb.click()}return}   // the YOU DIED / YOU ESCAPED / GAME OVER screen of the monastery, Santa's Cove or the Vesper Institute asks to leave
  else if(!MP.hosp&&d.t!=='en'&&d.t!=='hp')return;   // the monastery map reports its position and the Saint's state (progress, jumpscare and lives are handled inside the map)
  else if(d.t==='hp'&&d.s&&typeof d.s==='object'){const j=JSON.stringify(d.s);if(j.length<60000&&j!==MP.hpj){MP.hpj=j;MP.hp=JSON.parse(j);MP.hpDirty=1}}
  else if(d.t==='en'){   // the entity's state, sent only by the host's map; it rides in the host's player node
-  const e=d.s;MP.en=(e&&typeof e==='object'&&typeof e.a==='string'&&e.a.length<24&&isFinite(e.x))?{a:e.a,x:+(+e.x).toFixed(2),fc:e.fc<0?-1:1,m:e.m|0,k:e.k|0,ck:String(e.ck||'').slice(0,24),t:+e.t||Date.now()}:null;
-  if(MP.en&&mpEntId()===MP.id){if(MP.xk==null)MP.xk=MP.en.k;else if(MP.en.k>MP.xk){try{xpAdd(30*(MP.en.k-MP.xk),'Caught a survivor')}catch(x){}MP.xk=MP.en.k}}}   // asymmetric mode: XP for each catch
+  const e=d.s;MP.en=(e&&typeof e==='object'&&typeof e.a==='string'&&e.a.length<24&&isFinite(e.x))?{a:e.a,x:+(+e.x).toFixed(2),z:+e.z||1.6,fc:e.fc<0?-1:1,m:e.m|0,k:e.k|0,ck:String(e.ck||'').slice(0,24),t:+e.t||Date.now()}:null;
+}
  else if(d.t==='caught'){try{if(typeof window.onEntityCaught==='function')window.onEntityCaught()}catch(e){}}   // the entity caught THIS player: hook the death screen here
 });
-const hospTint=i=>{const S=SKINS[i]||SKINS[0];return S.k!==0?[0xd8d2c4,S.a||1]:(HOSP_TINT[i]||HOSP_TINT[0])};   // own-sheet characters are not tinted
+const hospTint=()=>HOSP_TINT[0];   // own-sheet characters are not tinted
 function skinSheet(i){   // the skin's sprite sheet with its colour filter baked in, as a PNG data URL
  const S=SKINS[i],im=S&&sprs[S.k];if(!im||!(im.complete&&im.naturalWidth))return null;
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');
@@ -2117,17 +2180,23 @@ function hospSkins(ids){   // send each non-Lee character sheet to the map once
  ids.forEach(i=>{const S=SKINS[i];if(!S||S.k===0||MP.skSent[i])return;const src=skinSheet(i);if(!src)return;MP.skSent[i]=1;
   try{w.postMessage({t:'skin',sk:i,src,cols:WN[S.k]+1,hs:S.k===1?1.05:1},'*')}catch(e){MP.skSent[i]=0}});
 }
+function mpRoundSeed(){   // the same number for everyone in the room and different for every round: room code + the server time of the start press
+ const s=String((MP.room&&MP.room.go)||'')+'|'+String(MP.code||'');let h=2166136261;
+ for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+ return h>>>0;
+}
 function hospSend(){   // the other players, the team split and the team's shared progress -> the map
  const F=mpFrame();if(!F||!F.contentWindow)return;
  const me=hospTint(SKIN),live=mpLive();MP.nm=MP.nm||{};live.forEach(x=>{MP.nm[x.id]=String(x.n||'').slice(0,12)});
  const ps=live.filter(x=>x.id!==MP.id&&typeof x.ha==='string'&&x.ha).map(x=>{const t=hospTint(x.k|0);
-  return{id:x.id,n:String(x.n||'?').slice(0,12),a:x.ha,x:(+x.hx||0)/100,fc:x.hf<0?-1:1,w:x.hw?1:0,hd:x.hd?1:0,c:t[0],al:t[1],sk:x.k|0}});
+  return{id:x.id,n:String(x.n||'?').slice(0,12),a:x.ha,x:(+x.hx||0)/100,z:(+x.hz||0)/100,fc:x.hf<0?-1:1,w:x.hw?1:0,hd:x.hd?1:0,c:t[0],al:t[1],sk:x.k|0}});
  hospSkins([SKIN,...ps.map(p=>p.sk)]);
  let ids=MP.room&&MP.room.team?Object.values(MP.room.team).filter(v=>typeof v==='string'):[];   // fixed by the host when the game starts
  if(!ids.length)ids=live.map(x=>x.id).sort();
  const msg={t:'mp',me:{c:me[0],al:me[1],sk:SKIN},ps,id:MP.id,team:ids.map(id=>({id,n:MP.nm[id]||''})),live:live.map(x=>x.id)};
+ if(MP.vesper){msg.seed=mpRoundSeed();   // Vesper Institute: every player builds the same puzzles
+  const g=MP.room&&MP.room.go;if(typeof g==='number'&&isFinite(g))msg.cs=g-(MP.skew||0)+5000+8000}   // ...and watches the opening cutscene at the same moment: end of the 5 s countdown + 8 s to load and tap, on this device's clock
  const eo=live.filter(x=>x.id!==MP.id&&x.en&&typeof x.en==='object').sort((a,b)=>(b.en.t||0)-(a.en.t||0))[0];msg.host=mpIsHost()?1:0;msg.en=eo?eo.en:null;
- const E=mpEntId();if(E){msg.role=E===MP.id?'entity':'survivor';msg.host=E===MP.id?1:0;msg.team=msg.team.filter(t=>t.id!==E)}   // entity mode: that player drives the entity, nobody runs the AI
  const pr=MP.room&&MP.room.pr?Object.entries(MP.room.pr).filter(([id])=>id!==MP.id).map(([,v])=>v):[],pj=JSON.stringify(pr);
  if(pj!==MP.prSent){msg.pr=pr;MP.prSent=pj}
  try{F.contentWindow.postMessage(msg,'*')}catch(e){MP.prSent=''}
@@ -2137,7 +2206,7 @@ function hospSend(){   // the other players, the team split and the team's share
    fades when it is far away or gone, and ducks the normal music. It goes through the master gain, so the Sound toggle mutes it. */
 const ENTM={nodes:null,tm:0,beat:0,lvl:0};
 function entMusNear(){   // 0..1: how close the entity is to this player
- const hs=MP.hs;if(!MP.hosp||!MP.playing||!hs||!hs.a||mpEntId()===MP.id)return 0;
+ const hs=MP.hs;if(!MP.hosp||!MP.playing||!hs||!hs.a)return 0;
  let en=MP.en&&typeof MP.en==='object'?MP.en:null;
  for(const x of mpLive()){if(x.id===MP.id)continue;const e=x.en;if(e&&typeof e==='object'&&(!en||(e.t||0)>(en.t||0)))en=e}
  if(!en||en.m===8||en.a!==hs.a)return 0;
@@ -2223,6 +2292,23 @@ function santaMap(){
   const fr=o.querySelector('iframe');fr.onload=()=>{try{fr.focus()}catch(e){}MP.prSent='';MP.skSent={};hospSend()};SANTAF=fr;MP.santa=1;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;MP.prSent='';MP.skSent={};fr.src=SANTA_URL+(muted?'#muted':'');
   try{if(typeof master!=='undefined'&&master)master.gain.value=0;if(typeof mus!=='undefined'&&mus){mus.volume=0;mus.pause()}}catch(x){}   // the map has its own sound: menu music and sfx off
   $('#santaLeave').onclick=()=>{MP.santa=0;MP.hs=null;MP.en=null;SANTAF=null;o.remove();try{if(typeof master!=='undefined'&&master)master.gain.value=muted?0:.6}catch(x){}musOn(.55);res()};
+ });
+}
+/* ---- Vesper Institute, East Wing (3D map, multiplayer map list) ----
+   Stored in maps/vesper-institute.html and opened in a full-screen iframe like Santa's Cove. Positions, skins and puzzle progress are shared; no bells or XP yet. */
+const VESPER_URL='maps/vesper-institute.html';let VESPERF=null;
+addEventListener('keydown',e=>{if(!VESPERF||!MP.vesper)return;if(/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))return;try{VESPERF.focus()}catch(x){}});   // keys go to the Vesper Institute map
+function vesperMap(){
+ return new Promise(res=>{
+  const o=document.createElement('div');o.id='vesperMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#050606';
+  o.innerHTML='<iframe title="Vesper Institute, East Wing" sandbox="allow-scripts" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050606"></iframe>'
+   +'<div id="vesperHud" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 54px));font:12px/1.5 \'Courier New\',monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000"></div>'
+   +'<button id="vesperLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Leave map</button>';
+  document.body.appendChild(o);
+  const fr=o.querySelector('iframe');fr.onload=()=>{try{fr.focus()}catch(e){}MP.prSent='';MP.skSent={};hospSend()};VESPERF=fr;MP.vesper=1;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;fr.src=VESPER_URL;
+  try{if(typeof master!=='undefined'&&master)master.gain.value=0;if(typeof mus!=='undefined'&&mus){mus.volume=0;mus.pause()}}catch(x){}   // the map has its own sound: menu music and sfx off
+  mpHud();
+  $('#vesperLeave').onclick=()=>{MP.vesper=0;MP.hs=null;VESPERF=null;o.remove();try{if(typeof master!=='undefined'&&master)master.gain.value=muted?0:.6}catch(x){}musOn(.55);res()};
  });
 }
 function hospitalMap(){
@@ -2381,13 +2467,13 @@ function mpStream(){
 }
 function mpBody(){
  const pl=MP.playing;
- return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon||MP.santa)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon||MP.santa)&&MP.en?{en:MP.en}:{})};
+ return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hz:Math.round((MP.hs.z||0)*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon||MP.santa)&&MP.en?{en:MP.en}:{})};
 }
 let MPJ='',MPJT=0,MPBUSY=false;
 async function mpFast(){
  if(!MP.on||!MP.playing||MPBUSY)return;
  const j=JSON.stringify(mpBody()),now=Date.now();
- if(j===MPJ&&now-MPJT<1500&&!((MP.hosp||MP.mon||MP.santa)&&MP.hpDirty))return;
+ if(j===MPJ&&now-MPJT<1500&&!((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hpDirty))return;
  MPBUSY=true;
  try{await mpPush();MPJ=j;MPJT=Date.now()}catch(e){}
  MPBUSY=false;
@@ -2395,7 +2481,7 @@ async function mpFast(){
 async function mpPush(){
  if(!MP.on)return;
  await mpReq('/'+MP.code+'/p/'+MP.id,'PUT',{...mpBody(),s:{'.sv':'timestamp'}});
- if((MP.hosp||MP.mon||MP.santa)&&MP.hpDirty&&MP.hp){MP.hpDirty=0;try{await mpReq('/'+MP.code+'/pr/'+MP.id,'PUT',MP.hp)}catch(e){MP.hpDirty=1}}
+ if((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hpDirty&&MP.hp){MP.hpDirty=0;try{await mpReq('/'+MP.code+'/pr/'+MP.id,'PUT',MP.hp)}catch(e){MP.hpDirty=1}}
 }
 async function mpEnter(code){
  skinInit();MP.code=code;MP.on=true;MP.playing=false;MP.fails=0;MP.room=null;MP.meta=null;
@@ -2436,7 +2522,7 @@ async function mpCountdown(go){   // 5 second countdown shown to everyone in the
  if(end-now>D)end=now+D;   // clock difference looked wrong: never count longer than 5s
  const o=document.createElement('div');o.id='mpCd';
  o.style.cssText='position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vmin;background:rgba(4,4,5,.92);color:#cfc9bd;text-align:center;letter-spacing:.2em;font-family:\'Courier New\',monospace';
- o.innerHTML='<div style="font-size:max(14px,2.2vmin);opacity:.75">GAME STARTS IN</div><div id="mpCdn" style="font-size:max(72px,24vmin);line-height:1;color:#ece8e0">5</div><div style="font-size:max(12px,1.8vmin);opacity:.55">'+(mpEntId()?(mpEntId()===MP.id?'You are THE ENTITY. Hunt them down.':'ASYMMETRIC MODE: one of you is the entity. Survive.'):'Get ready...')+'</div>';
+ o.innerHTML='<div style="font-size:max(14px,2.2vmin);opacity:.75">GAME STARTS IN</div><div id="mpCdn" style="font-size:max(72px,24vmin);line-height:1;color:#ece8e0">5</div><div style="font-size:max(12px,1.8vmin);opacity:.55">'+'Get ready...'+'</div>';
  document.body.appendChild(o);
  let last=-1;
  const tick=()=>{
@@ -2456,7 +2542,7 @@ function mpHeal(r){   // keeps a started room joinable: if its record got wiped 
  if(r&&(r.state==='play'||(r.state==='count'&&typeof r.go==='number'&&Date.now()+(MP.skew||0)-r.go<9000)))return;
  const t=Date.now();if(t-MPHT<5000)return;MPHT=t;
  const m=MP.meta,b={state:'play',host:m.host};
- if(m.hn!=null)b.hn=m.hn;if(m.pub!=null)b.pub=m.pub;if(m.map!=null)b.map=m.map;if(m.team)b.team=m.team;if(m.mode!=null)b.mode=m.mode;if(m.ent)b.ent=m.ent;
+ if(m.hn!=null)b.hn=m.hn;if(m.pub!=null)b.pub=m.pub;if(m.map!=null)b.map=m.map;if(m.team)b.team=m.team;
  try{mpReq('/'+MP.code,'PATCH',b).catch(()=>{})}catch(e){}
 }
 function mpRenderLobby(){
@@ -2472,17 +2558,14 @@ function mpRenderLobby(){
   +'<div class="lcard"><div class="lhd"><span>Players</span><small>'+l.length+' / '+MPMAX+'</small></div><ul class="lplr">'+slots.join('')+'</ul></div>'
   +'</div><div class="lcol">'
   +'<div class="lcard"><small>Map</small>'+pick('mpp','mpn',mpMapName(MP.room&&MP.room.map|0),host&&MPMAPS.length>1)+(host?'':'<span class="lnote">Chosen by the host</span>')+'</div>'
-  +'<div class="lcard"><small>Mode</small>'+pick('mpmp','mpmn',MPMODES[mpMode()],host)+(mpMode()?'<span class="lnote">One random player becomes the entity and hunts the rest.</span>':'')+'</div>'
   +'<div id="frlob"></div>'
   +'</div></div>'
   +'<div class="lfoot">'+(host?'<button id="mps" type="button">Start game</button>':'<small>Waiting for the host to start...</small>')+'<button id="mpl" type="button">Leave room</button></div>');
  $('#modal').classList.add('mpv','lobv');
  const mapStep=async d=>{if(!MP.room)return;blip(110,.25,.12);const n=((MP.room.map|0)+d+MPMAPS.length)%MPMAPS.length;MP.room.map=n;mpRenderLobby();try{await mpReq('/'+MP.code+'/map','PUT',n)}catch(e){}};
  if($('#mpp')){$('#mpp').onclick=()=>mapStep(-1);$('#mpn').onclick=()=>mapStep(1)}
- const modeStep=async()=>{if(!MP.room)return;blip(110,.25,.12);const n=mpMode()?0:1;MP.room.mode=n;mpRenderLobby();try{await mpReq('/'+MP.code+'/mode','PUT',n)}catch(e){}};
- if($('#mpmp')){$('#mpmp').onclick=modeStep;$('#mpmn').onclick=modeStep}
- const sb=$('#mps');if(sb)sb.onclick=async()=>{if(MPCD)return;sb.disabled=true;blip(70,.5,.2);try{let ENT0='';if(mpMode()===1){const L=mpLive();if(L.length<2){sb.disabled=false;sb.textContent='NEEDS 2+ PLAYERS';setTimeout(()=>{if(sb)sb.textContent='Start game'},2200);return}ENT0=L[Math.random()*L.length|0].id;await mpReq('/'+MP.code+'/ent','PUT',ENT0);MP.room.ent=ENT0}else if(MP.room&&MP.room.ent){try{await mpReq('/'+MP.code+'/ent','DELETE')}catch(e){}delete MP.room.ent}
-  if((MPMAPS[(MP.room.map|0)%MPMAPS.length]||{}).hosp){const tm=mpLive().map(x=>x.id).filter(id=>id!==ENT0).sort();await mpReq('/'+MP.code+'/team','PUT',tm);MP.room.team=tm}let go=null;try{go=await mpReq('/'+MP.code+'/go','PUT',{'.sv':'timestamp'})}catch(e){}   // server time of the press, so every player counts down in sync
+ const sb=$('#mps');if(sb)sb.onclick=async()=>{if(MPCD)return;sb.disabled=true;blip(70,.5,.2);try{
+  if((MPMAPS[(MP.room.map|0)%MPMAPS.length]||{}).hosp){const tm=mpLive().map(x=>x.id).sort();await mpReq('/'+MP.code+'/team','PUT',tm);MP.room.team=tm}let go=null;try{go=await mpReq('/'+MP.code+'/go','PUT',{'.sv':'timestamp'})}catch(e){}   // server time of the press, so every player counts down in sync
   try{await mpReq('/'+MP.code+'/state','PUT','count');MP.room.state='count';MP.room.go=go;mpCountdown(go)}
   catch(e){await mpReq('/'+MP.code+'/state','PUT','play');MP.room.state='play';mpStart()}   // server refused the new state: start straight away like before
   }catch(e){MP.msg=mpErr(e);sb.disabled=false}};
@@ -2498,10 +2581,11 @@ function mpSync(){   // smooth targets for the other players
  for(const id in MPR)if(!ids.has(id))delete MPR[id];
 }
 async function mpStart(){
- if(MP.playing)return;MP.playing=true;MP.xpWon=0;MP.xk=null;try{xpAdd(25,'Joined a game')}catch(e){}clearInterval(MP.pt);MPJ='';MP.pt=setInterval(mpFast,100);
+ if(MP.playing)return;MP.playing=true;MP.xpWon=0;try{xpAdd(25,'Joined a game')}catch(e){}clearInterval(MP.pt);MPJ='';MP.pt=setInterval(mpFast,100);
  ls.set('unseen_mp_games',String((parseInt(ls.get('unseen_mp_games'),10)||0)+1));
  $('#modal').classList.remove('open');backTo=null;
- const mi=(MP.room&&MP.room.map|0)%MPMAPS.length,run=MPMAPS[mi].hosp?hospitalMap():MPMAPS[mi].mon?monasteryMap():MPMAPS[mi].santa?santaMap():hallway(MPMAPS[mi]);   // host-picked map; co-op: Daniel stays out
+ try{if((MPMAPS[(MP.room&&MP.room.map|0)%MPMAPS.length]||{}).vesper)await mpSkew()}catch(e){}   // the Vesper cutscene start time needs the server clock difference, also for someone joining a running game
+ const mi=(MP.room&&MP.room.map|0)%MPMAPS.length,run=MPMAPS[mi].hosp?hospitalMap():MPMAPS[mi].mon?monasteryMap():MPMAPS[mi].santa?santaMap():MPMAPS[mi].vesper?vesperMap():hallway(MPMAPS[mi]);   // host-picked map; co-op: Daniel stays out
  mpHud();mpChatInit();mpChatSync();   // the room chat opens for everyone once the host starts the game
  await run;
  mpLeave();ready=true;
@@ -2509,8 +2593,8 @@ async function mpStart(){
 function mpHud(){
  let h=$('#mpHud');
  if(!h){h=document.createElement('div');h.id='mpHud';h.style.cssText='position:absolute;right:max(14px,env(safe-area-inset-right));top:max(60px,calc(env(safe-area-inset-top) + 52px));z-index:6;font:12px/1.5 "Courier New",monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none';$('#hall').appendChild(h)}
- const l=mpLive();h.innerHTML='ROOM '+MP.code+' &middot; '+l.length+'/'+MPMAX+'<br>'+mpEsc(mpMapName(MP.room&&MP.room.map|0))+(mpMode()?' &middot; ASYMMETRIC MODE':'')+'<br>'+(MP.hosp&&typeof MP.lives==='number'?'LIVES '+'&#9829;'.repeat(Math.max(0,MP.lives))+'&#9825;'.repeat(Math.max(0,HLIVES-MP.lives))+'<br>':'')+l.map(x=>mpEsc(x.n||'?')+(x.id===MP.id?' (you)':'')+(x.hn?' <small style="display:inline;opacity:.7">&middot; '+mpEsc(String(x.hn).slice(0,26))+'</small>':'')).join('<br>');
- hospSend();const oh=$('#hospHud');if(oh)oh.innerHTML=h.innerHTML;const om=$('#monHud');if(om)om.innerHTML=h.innerHTML;const os=$('#santaHud');if(os)os.innerHTML=h.innerHTML;
+ const l=mpLive();h.innerHTML='ROOM '+MP.code+' &middot; '+l.length+'/'+MPMAX+'<br>'+mpEsc(mpMapName(MP.room&&MP.room.map|0))+'<br>'+(MP.hosp&&typeof MP.lives==='number'?'LIVES '+'&#9829;'.repeat(Math.max(0,MP.lives))+'&#9825;'.repeat(Math.max(0,HLIVES-MP.lives))+'<br>':'')+l.map(x=>mpEsc(x.n||'?')+(x.id===MP.id?' (you)':'')+(x.hn?' <small style="display:inline;opacity:.7">&middot; '+mpEsc(String(x.hn).slice(0,26))+'</small>':'')).join('<br>');
+ hospSend();const oh=$('#hospHud');if(oh)oh.innerHTML=h.innerHTML;const om=$('#monHud');if(om)om.innerHTML=h.innerHTML;const os=$('#santaHud');if(os)os.innerHTML=h.innerHTML;const ov=$('#vesperHud');if(ov)ov.innerHTML=h.innerHTML;
  mpChatSync();
 }
 /* ---- Room chat (multiplayer) ----
@@ -2609,16 +2693,7 @@ function mpDraw(dl,g,z,camL,spr,dt){
 
 /* ---- Profile (main menu icon) + multiplayer skins ----
    Skins are only used in multiplayer: they are saved on this device and sent with your presence in a room. */
-const SKINS=[
- {n:'Lee',k:0,f:''},
- {n:'Daniel',k:1,f:''},
- {n:'Shadow',k:0,f:'grayscale(1) brightness(.5) contrast(1.2)'},
- {n:'Ghost',k:0,f:'grayscale(1) brightness(1.5)',a:.65},
- {n:'Crimson',k:0,f:'sepia(1) saturate(3) hue-rotate(-35deg) brightness(.85)'},
- {n:'Night Daniel',k:1,f:'grayscale(.6) brightness(.6)'},
- {n:'Boy 1',k:2,f:''},
- {n:'Girl 1',k:3,f:''}
-];
+const SKINS=[{n:'Lee',k:0,f:''}];   // base character only, 3D characters will replace this
 let SKIN=0;   // loaded from storage on first use (ls is defined further down the script)
 function skinInit(){const v=parseInt(ls.get('unseen_skin'),10)||0;SKIN=SKINS[v]?v:0}
 function mpSkinDraw(g,spr,sk,x,y,face,fr,sc,t,local){
@@ -2637,14 +2712,14 @@ function pfCode(n){   // a barcode + short id derived from the name, so every ca
  let a=h,x=0,r='';for(let i=0;i<31;i++){a=(Math.imul(a,1664525)+1013904223)>>>0;const w=1+(a>>>29)%3;if(i%2===0)r+='<rect x="'+x+'" width="'+w+'" height="10"/>';x+=w}
  return{id:'U-'+h.toString(36).toUpperCase().padStart(6,'0').slice(-5),bars:'<svg viewBox="0 0 '+x+' 10" preserveAspectRatio="none" aria-hidden="true">'+r+'</svg>'};
 }
-function profileMenu(again){   // again = true when re-drawn after picking a skin (no stamp animation)
+function profileMenu(again){   // again = true when re-drawn without the stamp animation
  skinInit();backTo=null;
  const guest=!(UA&&!UA.guest&&UA.name),name=guest?'Guest-'+String(PID||'0000').slice(-4).toUpperCase():UA.name;
  const online=navigator.onLine!==false,where=MP.on?(MP.playing?'In a multiplayer game (room '+MP.code+')':'In lobby (room '+MP.code+')'):'In the main menu';
  const games=parseInt(ls.get('unseen_mp_games'),10)||0,cd=pfCode(name);
  modal('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pfrough"><feTurbulence baseFrequency=".8" numOctaves="2" seed="6"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>'
   +'<div class="idw'+(again?' still':'')+'"><div class="idc"><div class="idl"></div>'
-  +'<div class="idb"><span>UNSEEN</span><span>Student card</span><i class="idslot"></i></div>'
+  +'<div class="idb"><span>Dyspnoia</span><span>Student card</span><i class="idslot"></i></div>'
   +'<div class="idy"><div class="idph"><canvas id="pfp" width="126" height="224"></canvas></div>'
   +'<div class="idr"><div class="idn">'+mpEsc(name)+'</div>'
   +'<dl class="idf"><dt>Account</dt><dd>'+(guest?'Guest':'Registered')+'</dd>'
@@ -2653,15 +2728,53 @@ function profileMenu(again){   // again = true when re-drawn after picking a ski
   +'<dt>Multiplayer games</dt><dd>'+games+'</dd></dl>'
   +'<div class="idbc">'+cd.bars+'<span>'+cd.id+'</span></div></div></div>'
   +'<div class="idst'+(guest?' g':'')+'">'+(guest?'Guest':'Registered')+'</div></div>'
-  +'<small style="margin-top:1.8cqw">Multiplayer skin</small><div class="sks">'+SKINS.map((k,i)=>'<button data-i="'+i+'"'+(i===SKIN?' class="sel"':'')+'><canvas width="54" height="96"></canvas>'+mpEsc(k.n)+'</button>').join('')+'</div>'
-  +'<small>Skins are only used in multiplayer.</small></div>'
+  +'</div>'
   +'<button class="pfx" id="pfx" type="button" aria-label="Close profile">&times;</button>');
  $('#pfx').onclick=()=>{blip(70,.5,.2);backTo=null;closeM()};
- const draw=()=>{let ok=pfThumb($('#pfp'),SKIN);document.querySelectorAll('#modal .sks button').forEach(b=>{ok=pfThumb(b.firstElementChild,+b.dataset.i)&&ok});if(!ok)setTimeout(()=>{if($('#pfp'))draw()},400)};
+ const draw=()=>{if(!pfThumb($('#pfp'),SKIN))setTimeout(()=>{if($('#pfp'))draw()},400)};
  draw();
  if(!again)setTimeout(()=>{if($('#pfp'))blip(90,.14,.18,'triangle')},640);   // the stamp lands
- document.querySelectorAll('#modal .sks button').forEach(b=>b.onclick=()=>{SKIN=+b.dataset.i;ls.set('unseen_skin',String(SKIN));blip(110,.25,.12);profileMenu(true)});
 }
+/* ---- Inventory (main menu button) ----
+   Character in the middle with the level above it, Accessories / Avatar / Loadout / Shop on the left;
+   picking one slides its contents in from the right. Picking the open one again slides it back out. */
+const INV_TITLES={acc:'Accessories',avt:'Avatar',lod:'Loadout',shp:'Shop'};
+let invTab=null;
+const invOpen=()=>$('#invx').classList.contains('open');
+function invDrawMain(){const d=()=>{if(!invOpen())return;if(!pfThumb($('#ixp'),SKIN))setTimeout(d,400)};d()}
+const invSlots=n=>'<div class="ixg">'+'<i></i>'.repeat(n)+'</div>';
+function invBody(t){
+ if(t=='acc')return '<div class="ixs">Accessories</div>'+invSlots(8)+'<div class="ixe">No accessories yet.</div>';
+ if(t=='lod')return '<div class="ixs">Weapons</div>'+invSlots(4)+'<div class="ixe">Your loadout is empty.</div>';
+ if(t=='shp')return '<div class="ixs">Shop</div><div class="ixe">The shop is coming soon.</div>';
+ return '<div class="ixs">Characters</div><div class="ixe">3D characters are coming soon.</div>';
+}
+function invTabSet(t){
+ if(t&&t===invTab)t=null;   // tapping the open tab again closes its panel
+ invTab=t;
+ document.querySelectorAll('#invx .ixt').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ const r=$('#ixr');
+ if(!t){r.classList.remove('open');return}
+ $('#ixrt').textContent=INV_TITLES[t];
+ const body=$('#ixrb');body.innerHTML=invBody(t);body.scrollTop=0;
+ body.style.animation='none';void body.offsetWidth;body.style.animation='';   // replay the fade-in when switching tabs
+ r.classList.add('open');
+}
+function openInventory(){
+ skinInit();
+ const guest=!(UA&&!UA.guest&&UA.name),name=guest?'Guest-'+String(PID||'0000').slice(-4).toUpperCase():UA.name;
+ $('#ixlvn').textContent=xpInfo(xpTotal()).lv;$('#ixxp').style.width=xpPct()+'%';$('#ixxl').textContent=xpLine();$('#ixnm').textContent=name;
+ invTabSet(null);$('#invx').classList.add('open');ready=false;invDrawMain();
+}
+function closeInventory(){invTabSet(null);$('#invx').classList.remove('open');ready=true}
+document.querySelectorAll('#invx .ixt').forEach(b=>b.onclick=()=>{blip(70,.5,.2);invTabSet(b.dataset.t)});
+$('#ixrx').onclick=()=>{blip(70,.5,.2);invTabSet(null)};
+$('#ixback').onclick=()=>{blip(70,.5,.2);closeInventory()};
+addEventListener('keydown',e=>{   // Esc: close the open panel first, then the inventory (capture so the main menu's Esc handler stays out of it)
+ if(e.key!=='Escape'||!invOpen())return;
+ e.stopImmediatePropagation();e.preventDefault();blip(70,.5,.2);
+ if(invTab)invTabSet(null);else closeInventory();
+},true);
 $('#pfb').onclick=()=>{if(!st.classList.contains('on'))return;if(!ready&&!$('#modal').classList.contains('open'))return;blip(70,.5,.2);profileMenu()};
 // window.onFemaleRestroomDoor is not defined yet, so the left restroom door shows "The door is locked."
 </script>
@@ -2761,7 +2874,7 @@ function walletAdd(k,n,why){n=Math.round(n);if(!(n>0))return;const tot=walletGet
 const BELL_PAID=new Set();   // one payment per puzzle per room, even if you leave and rejoin it
 function bellPay(key,n,why){const id=MP.code+':'+key;if(BELL_PAID.has(id))return;BELL_PAID.add(id);walletAdd('bells',n,why)}
 /* ---- Level system: max level 100. XP is saved on the account (guests keep theirs on this device). ----
-   Earn XP: +25 joining a multiplayer game, +150 escaping a map, +30 for each survivor the entity catches (Asymmetric mode), +150 finishing Chapter 1. */
+   Earn XP: +25 joining a multiplayer game, +150 escaping a map, +150 finishing Chapter 1. */
 const XP_MAX=100,xpNeed=n=>50+5*n;   // XP needed to go from level n to n+1
 let XP_CAP=0;for(let i=1;i<XP_MAX;i++)XP_CAP+=xpNeed(i);
 function xpInfo(t){let lv=1,r=Math.max(0,t|0);while(lv<XP_MAX&&r>=xpNeed(lv)){r-=xpNeed(lv);lv++}return{lv,cur:lv>=XP_MAX?0:r,need:lv>=XP_MAX?0:xpNeed(lv)}}
