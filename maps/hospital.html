@@ -134,7 +134,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .art3{position:absolute;inset:0;width:100%;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;touch-action:none;background:#040504}
 #pzBox button#pzClose{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;margin:0;width:46px;height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(14,12,8,.8);border:1px solid #8a7440;color:#eee3c2;box-shadow:0 2px 8px #000}
 #turn{display:none!important}#tasksBtn,#notesBtn{position:fixed;z-index:6;width:58px;height:58px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#tasksBtn svg,#notesBtn svg{pointer-events:none}#tasksBtn{right:78px;bottom:calc(152px + env(safe-area-inset-bottom,0px))}#notesBtn{right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}#flBtn{position:fixed;right:78px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;width:58px;height:58px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:none}#flBtn svg{pointer-events:none}#flBtn .rays{opacity:0}#flBtn.on{background:#e8dfc4;color:#111}#flBtn.on .rays{opacity:1}#hdBtn{position:fixed;right:146px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;width:58px;height:58px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:none;opacity:.45;transition:opacity .2s,background .2s,box-shadow .2s}#hdBtn svg{pointer-events:none}#hdBtn.near,#hdBtn.out{opacity:1;background:#e8dfc4;color:#111;border-color:#e8dfc4}#hdBtn.near{box-shadow:0 0 16px 4px rgba(232,223,196,.55)}#joy{position:fixed;box-sizing:border-box;left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;border:2px solid #cfc9bc66;background:#0008;touch-action:none;z-index:6}#joy i{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#cfc9bccc;pointer-events:none}
-#stage{margin:0}#stage>canvas{width:100%!important;height:100%!important;max-height:none}
 </style>
 </head>
 <body>
@@ -165,7 +164,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
-const FW=1774,FH=720,FRAME_H=4.34,CY=1.27,BAY=6,H=3.5,DEPTH=5.2;
+const FW=1774,FH=720,FRAME_H=4.34,CY=1.27,BAY=6,H=3.5,DEPTH=3.6;
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(1);renderer.setSize(FW,FH,false);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -425,13 +424,7 @@ consult:{name:'Consultation room',w:12,doors:[toHall(1.8)],
 /* ---------- build / tear down one area ---------- */
 let world,root,area,areaId,lamps=[];
 function dispose(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();const m=n.material;if(m&&!KEEP.has(m)){if(m.map&&!KEEPT.has(m.map))m.map.dispose();m.dispose();}});}
-/* one corridor: the south wall is the back wall of the same area */
-const CS=A.corS;delete A.corS;A.corN.name='Main corridor';A.corN.back=CS.props;
-A.corN.doors=A.corN.doors.concat(CS.doors.map(d=>Object.assign({},d,{x:36-d.x,s:1})));
-for(const k in A)A[k].doors.forEach(d=>{if(d.to==='corS')d.to='corN';});
-let solids=[];
-function buildSolids(){world.updateMatrixWorld(true);solids=[];world.traverse(o=>{if(!o.isMesh||o.geometry.type==='PlaneGeometry')return;const b=new THREE.Box3().setFromObject(o);if(b.max.y>.3&&b.min.y<1.3)solids.push(b);});}
-const hitS=(x,z)=>solids.some(b=>x>b.min.x-.2&&x<b.max.x+.2&&z>b.min.z-.2&&z<b.max.z+.2);
+A.corS.lamps=A.corN.lamps.map(x=>36-x).reverse();A.corS.on=A.corN.on.slice().reverse();
 function grp(x,z,ry,fn){const w0=world,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;w0.add(g);world=g;fn();world=w0;return g;}
 function boarded(x,y){bx(1.5,1.2,.06,x,y,.02,mDark);[-.64,.64].forEach(o=>bx(1.66,.08,.14,x,y+o,.05,mConc));[-.79,.79].forEach(o=>bx(.08,1.36,.14,x+o,y,.05,mConc));
   [-.3,.08,.4].forEach((o,i)=>{bx(1.7,.13,.05,x,y+o,.12,mRust).rotation.z=(i-1)*.13;});}
@@ -444,18 +437,18 @@ function build(id){
   areaId=id;area=A[id];lamps=[];seed=100+Object.keys(A).indexOf(id)*97;
   root=new THREE.Group();scene.add(root);world=new THREE.Group();root.add(world);
   const W=area.w,isRoom=!area.lamps,m=wallMats[Object.keys(A).indexOf(id)%2];
-  const side=(ds,props)=>{const m=wallMats[Object.keys(A).findIndex(k=>A[k]===area)%2];
-  let c=0;ds.map(p=>p[0]).sort((a,b)=>a.x-b.x).forEach(d=>{const w=dw(d),a=d.x-w/2,b=d.x+w/2;wp(c,a,0,H,0,m);wp(a,b,2.3,H,0,m);
+  const side=()=>{const m=wallMats[Object.keys(A).findIndex(k=>A[k]===area)%2];
+  let c=0;area.doors.slice().sort((a,b)=>a.x-b.x).forEach(d=>{const w=dw(d),a=d.x-w/2,b=d.x+w/2;wp(c,a,0,H,0,m);wp(a,b,2.3,H,0,m);
     bx(w+.14,.1,.2,d.x,2.35,0,mConc);bx(.07,2.3,.2,a,1.15,0,mConc);bx(.07,2.3,.2,b,1.15,0,mConc);c=b;});
   /* window openings are drawn as frames over the wall, so move them just in front of it */
   wp(c,W,0,H,0,m);
-  ds.forEach(p=>buildDoor(p[0],p[1]));
+  area.doors.forEach(buildDoor);
   const first=world.children.length;
-  props();
+  area.props();
   world.children.slice(first).forEach(n=>{if(n.material===outMat)n.position.z=.012;});
-  };const all=area.doors.map((d,i)=>[d,i]);side(all.filter(p=>!p[0].s),area.props);
+  };side();
   /* fourth wall: hallways get the doors of the opposite side, rooms get windows and fittings */
-  grp(W,DEPTH,Math.PI,()=>{if(area.back)side(all.filter(p=>p[0].s).map(p=>[Object.assign({},p[0],{x:W-p[0].x}),p[1]]),area.back);else dress(W,m);});
+  grp(W,DEPTH,Math.PI,()=>{if(id==='corN'||id==='corS'){const here=area;area=A[id==='corN'?'corS':'corN'];side();area=here;}else dress(W,m);}).traverse(o=>{o.name='';});
   grp(.06,DEPTH,Math.PI/2,()=>boarded(DEPTH/2,1.75));grp(W-.06,0,-Math.PI/2,()=>boarded(DEPTH/2,1.75));
   bx(.3,H,DEPTH,-.1,H/2,DEPTH/2,mConc);bx(.3,H,DEPTH,W+.1,H/2,DEPTH/2,mConc);
   const cm=ceilMap.clone();cm.needsUpdate=true;cm.repeat.set(W/.6,DEPTH/.6);
@@ -464,7 +457,7 @@ function build(id){
   cyl(.045,W,W/2,3.12,.12,mRust,null,1.5708);
   for(let i=0;i<W*1.5;i++){const s=.03+rnd()*.08,r=bx(s*1.4,s,s,rnd()*W,s/2,.3+rnd()*2.9,mConc);r.rotation.set(rnd(),rnd()*6,rnd());}
   (area.lamps||[W*.35,W*.72]).forEach((x,i)=>lamp(x,area.on?!!area.on[i]:i===0||id!=='morgue'));
-  const mir=world.clone(true);mir.scale.y=-1;mir.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});root.add(mir);buildSolids();
+  const mir=world.clone(true);mir.scale.y=-1;mir.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});root.add(mir);
   floor.scale.set(W+8,16,1);floor.position.set(W/2,0,8);
   mFloor.map.repeat.set((W+8)/.6,16/.6);mFloor.bumpMap.repeat.copy(mFloor.map.repeat);
 }
@@ -522,7 +515,7 @@ const HIDE={
 const HZH=.6,HIDE_REACH=.75;let hid=false,hideK=0,hx=0;
 const leeBase=new THREE.Color(0xd8d2c4),leeDark=new THREE.Color(0x4a4842);
 /* ---------- multiplayer: other players inside this map (talks to the game page through postMessage) ---------- */
-const RM={},_rc=new THREE.Color();let rmAny=false,lastSend=0,lastPx=px,lastPz=0;
+const RM={},_rc=new THREE.Color();let rmAny=false,lastSend=0,lastPx=px;
 const rmPose=(r,f)=>r.tex.offset.set((f%LEE.cols)/LEE.cols,1-(Math.floor(f/LEE.cols)+1)/LEE.rows);
 const rmW=(r,f)=>r.skd?skFrame(r.tex,r.skd,skWalk(r.skd,f)):rmPose(r,f),rmI=r=>r.skd?skFrame(r.tex,r.skd,0):rmPose(r,LEE.idle);
 function rmBuild(r,sk){   /* (re)make this player's quads for the chosen character sheet */
@@ -550,7 +543,7 @@ addEventListener('message',e=>{if(parent===window||e.source!==parent)return;cons
     seen[p.id]=1;const nm=String(p.n||'?').slice(0,12);if(r.name!==nm)rmLabel(r,nm);
     const x=Math.max(0,Math.min(A[p.a].w,+p.x||0));
     if(r.a!==p.a||r.x===null)r.x=x;   /* first sight, or just walked into another room: appear in place */
-    r.tz=+p.z||2;if(r.a!==p.a||r.z===undefined)r.z=r.tz;r.a=p.a;r.tx=x;r.fc=p.fc<0?-1:1;r.w=p.w?1:0;r.hd=p.hd?1:0;
+    r.a=p.a;r.tx=x;r.fc=p.fc<0?-1:1;r.w=p.w?1:0;r.hd=p.hd?1:0;
     r.c=(+p.c||0xd8d2c4)&0xffffff;r.al=Math.max(.2,Math.min(1,+p.al||1));r.skWant=Number.isInteger(p.sk)?p.sk:-1;});
   Object.keys(RM).forEach(id=>{if(!seen[id])rmRemove(id);});
   mpShare(d);entNet(d);});
@@ -558,18 +551,18 @@ function rmUpdate(dt){let any=false,i=0;
   for(const id in RM){const r=RM[id],here=r.a===areaId;r.g.visible=here;if(!here)continue;any=true;
     const want=SKS[r.skWant]?r.skWant:-1;if(want!==r.skBuilt)rmBuild(r,want);
     const d=r.tx-r.x;r.x+=Math.abs(d)<.02?d:d*Math.min(1,dt*8);
-    r.z+=(r.tz-r.z)*Math.min(1,dt*8);const mv=r.w||Math.abs(d)>.04;if(Math.abs(d)>.04)r.fc=d>0?1:-1;
+    const mv=r.w||Math.abs(d)>.04;if(Math.abs(d)>.04)r.fc=d>0?1:-1;
     if(mv){r.step+=dt*LEE.fps;rmW(r,Math.floor(r.step)%LEE.n);}else{r.step=0;rmI(r);}
     r.hk+=((r.hd?1:0)-r.hk)*Math.min(1,dt*6);
     r.body.scale.set(r.fc,1-.4*r.hk,1);
     /* nobody carries a light but you, so others fade out of sight as they leave your torchlight */
     const b=Math.max(.15,Math.min(1,1-(Math.abs(r.x-px)-2)/4.5));
     _rc.setHex(r.c).multiplyScalar(b*(1-.5*r.hk));r.mat.color.copy(_rc);r.mat.opacity=r.al*(1-.65*r.hk);
-    r.g.position.set(r.x,0,r.z);r.g.rotation.y=Math.atan2(px-r.x,fpZ-r.g.position.z);i++;
+    r.g.position.set(r.x,0,Math.max(.15,HZ+(HZH-HZ)*r.hk-.3-(i%3)*.18));r.g.rotation.y=Math.atan2(px-r.x,fpZ-r.g.position.z);i++;
     if(r.lab){r.lab.position.set(0,LEE.tall*(r.skd?r.skd.hs:1)*(1-.4*r.hk)+.3,0);r.lab.material.opacity=1-.6*r.hk;}}
   rmAny=any;}
-function mpSend(t){if(parent===window||t-lastSend<140)return;lastSend=t;const w=Math.hypot(px-lastPx,fpZ-lastPz)>.002;lastPx=px;lastPz=fpZ;
-  try{parent.postMessage({t:'hs',a:ENP.on?'':areaId,n:area.name,x:px,z:fpZ,fc:lee.scale.x<0?-1:1,w,hd:hid},'*');}catch(e){}}
+function mpSend(t){if(parent===window||t-lastSend<140)return;lastSend=t;const w=Math.abs(px-lastPx)>.002;lastPx=px;
+  try{parent.postMessage({t:'hs',a:ENP.on?'':areaId,n:area.name,x:px,fc:lee.scale.x<0?-1:1,w,hd:hid},'*');}catch(e){}}
 
 
 /* ---------- camera, movement, interaction ---------- */
@@ -579,14 +572,11 @@ const HALF=FRAME_H*FW/FH/2;let cx=0,held=0,target=null,busy=false,near=null,msgT
 function camX(){const W=area.w;return W+.4<=HALF*2?W/2:Math.max(HALF-.2,Math.min(W-HALF+.2,px));}
 var yaw=0,pitch=0,fpZ=2.3,fpArea='',flashOn=false;
 const flash=new THREE.SpotLight(0xfff0d0,0,16,.42,.55,1);flash.position.set(.15,-.15,0);flash.target.position.set(0,0,-1);cam.add(flash,flash.target);scene.add(cam);
-let fitK='';
 function draw(){
-  const st=$('stage'),k=st.clientWidth+'x'+st.clientHeight;
-  if(k!==fitK&&st.clientHeight){fitK=k;renderer.setPixelRatio(Math.min(1.5,devicePixelRatio||1));renderer.setSize(st.clientWidth,st.clientHeight,false);cam.aspect=st.clientWidth/st.clientHeight;cam.fov=Math.max(45,Math.min(75,2*Math.atan(1/cam.aspect)*180/Math.PI));cam.near=.1;cam.updateProjectionMatrix();}
-  torch.position.set(-Math.sin(yaw)*.35,1.4,-Math.cos(yaw)*.35);
+  if(areaId!==fpArea){fpArea=areaId;yaw=px<area.w/2?-1.1:1.1;pitch=0;fpZ=HZ;}
   cx=camX();lee.visible=false;flash.intensity=flashOn?2.4*(1-hideK):0;hero.position.set(px,0,fpZ);
-  
-  cam.position.set(px,1.65-.7*hideK,fpZ);cam.rotation.set(pitch,yaw,0,'YXZ');
+  if(cam.fov!==62){cam.fov=62;cam.near=.1;cam.updateProjectionMatrix();}
+  cam.position.set(px,1.65-.7*hideK,fpZ+(HZH-fpZ)*hideK);cam.rotation.set(pitch,yaw,0,'YXZ');
   sun.position.set(cx-6,7,11);sun.target.position.set(cx+1,0,0);renderer.render(scene,cam);}
 function say(t){msgEl.textContent=t;msgEl.classList.add('on');msgT=performance.now()+2800;}
 /* ---------- aiming: the examine button acts on whatever the centre dot points at ----------
@@ -610,16 +600,16 @@ const AIM={
 const AIM_REACH=3;   /* how far away (along the floor) something can be and still be examined */
 const aimRay=new THREE.Ray(),aimBox=new THREE.Box3(),aimHit=new THREE.Vector3();
 function findNear(){
-  const cp=Math.cos(pitch),o=aimRay.origin.set(px,1.65-.7*hideK,fpZ);
+  const cp=Math.cos(pitch),o=aimRay.origin.set(px,1.65-.7*hideK,fpZ+(HZH-fpZ)*hideK);
   aimRay.direction.set(-Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp);
   let best=null,bd=1e9;
   const test=(b,t)=>{aimBox.min.set(b[0],b[2],b[4]);aimBox.max.set(b[1],b[3],b[5]);
     if(!aimRay.intersectBox(aimBox,aimHit))return;const q=o.distanceTo(aimHit);
     if(q<bd&&Math.hypot(aimHit.x-o.x,aimHit.z-o.z)<=AIM_REACH){best=t;bd=q;}};
-  area.doors.forEach((d,i)=>{const w=dw(d);test([d.x-w/2,d.x+w/2,0,2.75,d.s?DEPTH-.2:d.type==='stairs'?-1.2:-.2,d.s?DEPTH+.2:.2],{d,i});});
+  area.doors.forEach((d,i)=>{const w=dw(d);test([d.x-w/2,d.x+w/2,0,2.75,d.type==='stairs'?-1.2:-.2,.2],{d,i});});
   (SPOTS[areaId]||[]).forEach(([x,label,fn])=>test((AIM[areaId]||{})[label]||[x-.4,x+.4,0,2.2,0,1.4],{label,fn}));
   return best;}
-function hideNear(){const L=HIDE[areaId];if(!L||fpZ>2.4)return null;let b=null,bd=1e9;L.forEach(([x,l])=>{const q=Math.abs(x-px);if(q<HIDE_REACH&&q<bd){b={x,l};bd=q;}});return b;}
+function hideNear(){const L=HIDE[areaId];if(!L)return null;let b=null,bd=1e9;L.forEach(([x,l])=>{const q=Math.abs(x-px);if(q<HIDE_REACH&&q<bd){b={x,l};bd=q;}});return b;}
 function toggleHide(){if(busy||modal||ENP.on)return;
   if(hid){hid=false;hudHide();$('where').textContent=area.name;$('veil').classList.remove('on');say('You step out of cover.');return;}
   if(NO_HIDE.has(areaId)){say('Nowhere to hide out here in the hallway. Find a room.');return;}
@@ -637,7 +627,6 @@ function hud(){near=findNear();hudHide();
   if(near&&!busy&&!hid){const d=near.d;actSet(d?(d.type==='open'?'Enter':'Open')+' · '+d.label:'Examine · '+near.label+mpTag(near.fn));}else actSet('');}
 function setArea(id,from,at){build(id);
   const back=area.doors.find(d=>d.to===from);px=at!==undefined?at:back?back.x:area.doors[0].x;
-  fpArea=id;pitch=0;if(back&&at===undefined){fpZ=back.s?DEPTH-.9:.9;yaw=back.s?0:Math.PI;}else{fpZ=2.8;yaw=0;}
   target=null;held=0;hid=false;hideK=0;$('veil').classList.remove('on');applyHide();$('where').textContent=area.name;$('turn').hidden=!(id==='corN'||id==='corS');
   hud();draw();}
 function anim(i,t){root.traverse(o=>{if(o.name==='leafL'+i)o.rotation.y=1.25*t;if(o.name==='leafR'+i)o.rotation.y=-1.25*t;
@@ -704,15 +693,17 @@ hdBtn.onpointerdown=e=>{e.preventDefault();toggleHide();};hdBtn.onclick=e=>{if(!
 function toggleFlash(){flashOn=!flashOn;flBtn.classList.toggle('on',flashOn);flBtn.setAttribute('aria-pressed',flashOn);}
 /* pointerdown so it works while the other thumb is holding the joystick; click covers the keyboard */
 flBtn.onpointerdown=e=>{e.preventDefault();toggleFlash();};flBtn.onclick=e=>{if(!e.detail)toggleFlash();};
-function fpSide(){joy.style.display=flBtn.style.display=$('tasksBtn').style.display=$('notesBtn').style.display=act.style.display=modal||!$('tasks').hidden?'none':'';hdBtn.style.display=modal||!$('tasks').hidden||ENP.on?'none':'';}
+function fpSide(){joy.style.display=flBtn.style.display=$('tasksBtn').style.display=$('notesBtn').style.display=act.style.display=modal||!$('tasks').hidden?'none':'';hdBtn.style.display=modal||!$('tasks').hidden||ENP.on?'none':'';
+  if(!(areaId==='corN'||areaId==='corS')||busy||modal||Math.cos(yaw)>-.3)return;
+  const o=areaId==='corN'?'corS':'corN',nx=36-px;if(!A[o].doors.some(d=>Math.abs(d.x-nx)<Math.max(REACH,dw(d)/2)))return;
+  yaw+=Math.PI;fpZ=DEPTH-fpZ;fpArea=o;setArea(o,null,nx);}
 function fpMove(dt){
   let f=Math.max(key('w'),key('ArrowUp'))-Math.max(key('s'),key('ArrowDown')),r=key('d')-key('a');
   yaw+=(key('ArrowLeft')-key('ArrowRight'))*2.2*dt;
   if(stick.id!==null){r=stick.x;f=-stick.y;}
   if(hid||ENP.t>0||(!f&&!r))return;
   const n=Math.max(1,Math.hypot(f,r)),sp=LEE.speed*dt/n,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*sp;
-  const nx=Math.max(.35,Math.min(area.w-.35,px+dx)),nz=Math.max(.35,Math.min(DEPTH-.35,fpZ+(-Math.cos(yaw)*f-Math.sin(yaw)*r)*sp)),stuck=hitS(px,fpZ);
-  if(stuck||!hitS(nx,fpZ))px=nx;if(stuck||!hitS(px,nz))fpZ=nz;
+  px=Math.max(.5,Math.min(area.w-.5,px+dx));fpZ=Math.max(.8,Math.min(2.8,fpZ+(-Math.cos(yaw)*f-Math.sin(yaw)*r)*sp));
   if(dx)lee.scale.x=dx<0?-1:1;}
 act.onpointerdown=e=>{if(!e.isPrimary){e.preventDefault();interact();}};act.onclick=interact;$('turn').onclick=turn;
 
@@ -723,10 +714,10 @@ function entPInit(){ENP.on=true;ENP.cd=8;ENP.t=0;ENP.lx=px;EN.a=areaId;EN.x=EN.t
   if(typeof LEE!=='undefined'){if(ENP.sp0===null)ENP.sp0=LEE.speed;LEE.speed=ENP.sp0*1.15;}
   try{say('You are THE ENTITY. Hunt the others. They have a few seconds to hide.');}catch(e){}}
 function entPOff(){ENP.on=false;if(typeof LEE!=='undefined'&&ENP.sp0!==null)LEE.speed=ENP.sp0;try{lee.visible=true;}catch(e){}EN.m=8;EH.task='pre';}
-function entPNear(r){const me=entMe();return entPlayers().filter(p=>p.id!==me&&p.a===EN.a&&!p.hd&&Math.hypot(p.x-EN.x,p.z-EN.z)<r).sort((a,b)=>Math.abs(a.x-EN.x)-Math.abs(b.x-EN.x))[0];}
+function entPNear(r){const me=entMe();return entPlayers().filter(p=>p.id!==me&&p.a===EN.a&&!p.hd&&Math.abs(p.x-EN.x)<r).sort((a,b)=>Math.abs(a.x-EN.x)-Math.abs(b.x-EN.x))[0];}
 function entPlay(dt){
   try{lee.visible=false;}catch(e){}
-  EN.a=areaId;EN.z=fpZ;
+  EN.a=areaId;
   if(ENP.t>0){held=0;target=null;ENP.t-=dt;EN.x=EN.tx=px;
     if(ENP.t<=0){ENP.t=0;const v=entPNear(1.3);if(v){EN.k++;EN.ck=v.id;ENP.cd=3.5;}else ENP.cd=.7;EN.m=0;}
     return;}
@@ -740,12 +731,12 @@ function entPlay(dt){
    doors. It only ever sees players who are in the same area and not hiding. The room's host runs the simulation and shares its state
    (area, x, facing, animation) through the host's player node; everyone else just draws it. */
 const ENT={delay:30000,walk:.95,run:2.3,sight:8,catchR:.55,respawn:30000,tall:3.1,z:1.5};   /* tall: entity height in metres; the ceiling is 3.5 */
-const EN={z:1.6,a:'',x:0,tx:0,fc:1,m:8,k:0,ck:''};   /* what everybody sees. m: 0 idle, 1 walk, 2 run, 3 look, 4 lunge, 5 vanish, 6 appear, 8 not there */
+const EN={a:'',x:0,tx:0,fc:1,m:8,k:0,ck:''};   /* what everybody sees. m: 0 idle, 1 walk, 2 run, 3 look, 4 lunge, 5 vanish, 6 appear, 8 not there */
 const EH={host:parent===window,spawnAt:0,task:'pre',t:0,wait:0,path:[],dest:null,run:false,chase:null,seen:0,after:'',sentAt:0};
 const entMe=()=>(typeof MT!=='undefined'&&MT.on&&MT.me)?MT.me:'me';
-function entPlayers(){const L=[{id:entMe(),a:areaId,x:px,z:fpZ,hd:hid}];for(const id in RM){const r=RM[id];if(r.a&&A[r.a])L.push({id,a:r.a,x:r.tx,z:r.tz,hd:!!r.hd});}return L;}
+function entPlayers(){const L=[{id:entMe(),a:areaId,x:px,hd:hid}];for(const id in RM){const r=RM[id];if(r.a&&A[r.a])L.push({id,a:r.a,x:r.tx,hd:!!r.hd});}return L;}
 /* the two corridor sides are joined by the T (turn around) button, not by a door */
-const ENT_TURN={};
+const ENT_TURN={corN:{x:null,to:'corS',turn:1},corS:{x:null,to:'corN',turn:1}};
 const entEdges=u=>ENT_TURN[u]?A[u].doors.concat([ENT_TURN[u]]):A[u].doors;
 const entDX=d=>d.turn?EN.x:d.x;
 function entPath(from,to){const prev={};prev[from]=null;const q=[from];
@@ -764,7 +755,6 @@ function entGiveUp(sec){EH.chase=null;EH.run=false;EH.path=[];entIdle(sec||2.5);
 function entSim(dt){if(ENP.on){entPlay(dt);return;}const now=Date.now();
   if(EH.task==='pre'||EH.task==='gone'){if(EH.spawnAt&&now>=EH.spawnAt)entSpawn();return;}
   const ps=entPlayers();
-  if(EH.task!=='chase'&&EH.task!=='lunge')EN.z+=(1.6-EN.z)*Math.min(1,dt);
   /* notice: anyone in this room who is not hiding and close enough */
   if((EH.task==='idle'||EH.task==='go')&&!EH.chase){
     const v=ps.filter(p=>p.a===EN.a&&!p.hd&&Math.abs(p.x-EN.x)<=ENT.sight).sort((p,q)=>Math.abs(p.x-EN.x)-Math.abs(q.x-EN.x))[0];
@@ -780,14 +770,13 @@ function entSim(dt){if(ENP.on){entPlay(dt);return;}const now=Date.now();
   case 'chase':{const v=ps.find(p=>p.id===EH.chase.id);if(!v){entGiveUp();break;}
     if(v.hd){entGiveUp(3);break;}
     if(v.a===EN.a){EH.seen=now;
-      EN.z+=Math.sign(v.z-EN.z)*Math.min(Math.abs(v.z-EN.z),ENT.run*dt);
-      if(Math.hypot(v.x-EN.x,v.z-EN.z)<ENT.catchR){EH.task='lunge';EH.t=.6;EN.fc=v.x>EN.x?1:-1;entSet(4);break;}
+      if(Math.abs(v.x-EN.x)<ENT.catchR){EH.task='lunge';EH.t=.6;EN.fc=v.x>EN.x?1:-1;entSet(4);break;}
       entMove(v.x,ENT.run,dt);break;}
     if(now-EH.seen>12000){entGiveUp();break;}
     const p=entPath(EN.a,v.a);if(!p||!p.length){entGiveUp();break;}EH.path=p;
     if(entMove(entDX(p[0]),ENT.run,dt)){EH.task='door';EH.t=.3;EH.after='chase';entSet(0);}break;}
   case 'lunge':{EH.t-=dt;if(EH.t>0)break;const v=ps.find(p=>p.id===EH.chase.id);
-    if(v&&v.a===EN.a&&!v.hd&&Math.hypot(v.x-EN.x,v.z-EN.z)<1.3){EN.k++;EN.ck=v.id;entCaught(v.id);EH.task='vanish';EH.t=1.5;EH.chase=null;entSet(5);}
+    if(v&&v.a===EN.a&&!v.hd&&Math.abs(v.x-EN.x)<1.3){EN.k++;EN.ck=v.id;entCaught(v.id);EH.task='vanish';EH.t=1.5;EH.chase=null;entSet(5);}
     else EH.task='chase';break;}
   case 'vanish':EH.t-=dt;if(EH.t<=0){EN.m=8;EH.task='gone';EH.spawnAt=now+ENT.respawn;}break;
   }}
@@ -918,10 +907,10 @@ function doorFx(i){if(i<0)return;const a=areaId,t0=performance.now();
     anim(i,k);draw();if(t<1.2)requestAnimationFrame(s);else{anim(i,0);draw();}})();}
 function entValid(e){if(!e||typeof e!=='object'||typeof e.a!=='string'||!A[e.a])return null;
   const x=+e.x;if(!isFinite(x))return null;
-  return{z:+e.z||1.6,a:e.a,x:Math.max(0,Math.min(A[e.a].w,x)),fc:e.fc<0?-1:1,m:Number.isInteger(e.m)&&e.m>=0&&e.m<=8?e.m:8,k:Number.isInteger(e.k)&&e.k>=0?e.k:0,ck:typeof e.ck==='string'?e.ck.slice(0,24):''};}
+  return{a:e.a,x:Math.max(0,Math.min(A[e.a].w,x)),fc:e.fc<0?-1:1,m:Number.isInteger(e.m)&&e.m>=0&&e.m<=8?e.m:8,k:Number.isInteger(e.k)&&e.k>=0?e.k:0,ck:typeof e.ck==='string'?e.ck.slice(0,24):''};}
 function entApply(e){   /* a non-host takes the host's state as the target to ease towards */
   if(e.a!==EN.a||EN.m===8)EN.x=e.x;
-  EN.z=e.z;EN.a=e.a;EN.tx=e.x;EN.fc=e.fc;EN.m=e.m;
+  EN.a=e.a;EN.tx=e.x;EN.fc=e.fc;EN.m=e.m;
   if(entLastK<0)entLastK=e.k;
   if(e.k>entLastK){entLastK=e.k;if(e.ck===entMe())entCaught(e.ck);}}
 function entNet(d){if(typeof d.host==='undefined')return;entHostMsg=true;
@@ -933,7 +922,7 @@ function entNet(d){if(typeof d.host==='undefined')return;entHostMsg=true;
   else{if(was)try{parent.postMessage({t:'en',s:null},'*');}catch(x){}
     if(e)entApply(e);else EN.m=8;}}
 function entSendNet(t){if(!EH.host||parent===window||t-EH.sentAt<160)return;EH.sentAt=t;
-  try{parent.postMessage({t:'en',s:{a:EN.a||'lobby',x:+EN.x.toFixed(2),z:+EN.z.toFixed(2),fc:EN.fc,m:EN.m,k:EN.k,ck:EN.ck,t:Date.now()}},'*');}catch(e){}}
+  try{parent.postMessage({t:'en',s:{a:EN.a||'lobby',x:+EN.x.toFixed(2),fc:EN.fc,m:EN.m,k:EN.k,ck:EN.ck,t:Date.now()}},'*');}catch(e){}}
 function entRender(dt){
   if(!EH.host){const d=EN.tx-EN.x;EN.x=Math.abs(d)>4?EN.tx:EN.x+d*Math.min(1,dt*7);}
   if(EN.m!==entPrevM){entPrevM=EN.m;entMT=0;}entMT+=dt;entClock+=dt;
@@ -955,13 +944,13 @@ function entRender(dt){
   const here=EN.m!==8&&EN.a===areaId&&!(EN.m===5&&mt>1.7)&&!(EN.m===6&&mt>1.5&&false);
   entVis=here;entG.visible=here;
   if(!here){entLight.intensity=0;entGlow.visible=false;return;}
-  entG.position.set(EN.x,0,EN.z);
-  THE_UNFINISHED.host.rotation.y=EN.m===4?Math.atan2(px-EN.x,fpZ-EN.z):EN.fc*Math.PI/2;
+  entG.position.set(EN.x,0,ENT.z);
+  THE_UNFINISHED.host.rotation.y=EN.m===4?Math.atan2(px-EN.x,fpZ-ENT.z):EN.fc*Math.PI/2;
   THE_UNFINISHED.update(dt,EN.m,EN.m===5?Math.min(1,mt/1.6):EN.m===6?Math.max(0,1-mt):0,entFade);
   const b=Math.max(.42,Math.min(1,1-(Math.abs(EN.x-px)-3)/9));_rc.setHex(0xcfc9bc).multiplyScalar(b);entMat.color.copy(_rc);
   entMat.opacity=entFade*(EN.m===5?Math.max(0,1-Math.max(0,mt-1.0)/.7):1);
   const lantern=EN.m===5?Math.max(0,1-mt/.9):EN.m===6?Math.min(1,mt/1.0):1,fl=.85+Math.sin(entClock*9)*.08+Math.sin(entClock*23.7)*.05+(Math.random()<.04?-.25:0);
-  entLight.position.set(EN.x+EN.fc*.25,.62,EN.z+.6);entLight.intensity=.75*fl*lantern*entFade;entG.updateMatrixWorld(true);THE_UNFINISHED.lantern.getWorldPosition(entLight.position);
+  entLight.position.set(EN.x+EN.fc*.25,.62,ENT.z+.6);entLight.intensity=.75*fl*lantern*entFade;entG.updateMatrixWorld(true);THE_UNFINISHED.lantern.getWorldPosition(entLight.position);
   entGlow.visible=false;entGlow.position.set(EN.x+EN.fc*.28,.6,ENT.z+.25);entGlow.material.opacity=Math.min(1,fl*lantern*entFade);}
 /* Countdown in the centre of the screen: seconds left until the entity first appears. The host knows the exact spawn time;
    other players count the same ENT.delay from when their map opened. It goes away for good once the entity has appeared. */
@@ -985,7 +974,7 @@ function entUpdate(dt,t){
 let last=0,lastDraw=0;
 function loop(t){fpSide();const dt=Math.min(.05,(t-last)/1000||0);last=t;rmUpdate(dt);entUpdate(dt,t);mpSend(t);mpProg(t);
   if((busy||modal)&&tapPtrs.size)tapPtrs.clear();
-  if(!busy&&!modal){fpMove(dt);
+  if(!busy&&!modal){if(hid)px+=(hx-px)*Math.min(1,dt*8);fpMove(dt);
     const goal=hid?1:0;if(Math.abs(goal-hideK)>.001){hideK+=(goal-hideK)*Math.min(1,dt*6);if(Math.abs(goal-hideK)<.004)hideK=goal;applyHide();}
     hud();draw();}
   if(msgT&&t>msgT){msgT=0;msgEl.classList.remove('on');}

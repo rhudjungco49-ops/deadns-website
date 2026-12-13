@@ -2158,18 +2158,18 @@ const HOSP_TINT=[[0xd8d2c4,1],[0x9fb4d8,1],[0x4e4e52,1],[0xf2f6ff,.65],[0xd0675f
 const mpFrame=()=>MP.hosp?HOSPF:MP.mon?MONF:MP.santa?SANTAF:MP.vesper?VESPERF:null;   // the iframe of the map being played (hospital or monastery)
 addEventListener('message',e=>{   // from the hospital / monastery map: this player's position (hs) and, hospital only, what this player has found/solved (hp)
  const d=e.data,F=mpFrame();if(!F||e.source!==F.contentWindow||!d)return;
- if(d.t==='hs'){MP.hs={a:String(d.a||'').slice(0,20),n:String(d.n||'').slice(0,40),x:Math.max(0,Math.min(200,+d.x||0)),z:Math.max(0,Math.min(20,+d.z||0)),fc:d.fc<0?-1:1,w:d.w?1:0,hd:d.hd?1:0}}
+ if(d.t==='hs'){MP.hs={a:String(d.a||'').slice(0,20),n:String(d.n||'').slice(0,40),x:Math.max(0,Math.min(200,+d.x||0)),fc:d.fc<0?-1:1,w:d.w?1:0,hd:d.hd?1:0}}
  else if(d.t==='puz'){if(MP.santa&&Object.prototype.hasOwnProperty.call(SANTA_PUZ,d.k))bellPay(d.k,BELL_PUZZLE,SANTA_PUZ[d.k]);return}
  else if(d.t==='win'){if(MP.santa)bellPay('escape',BELL_ESCAPE,'Escaped Santa\u2019s Cove');if(!MP.xpWon){MP.xpWon=1;try{xpAdd(150,'Escaped!')}catch(x){}}}   // this player got out of the map
  else if(d.t==='leave'){if(MP.mon||MP.santa||MP.vesper){const lb=document.getElementById(MP.mon?'monLeave':MP.santa?'santaLeave':'vesperLeave');if(lb)lb.click()}return}   // the YOU DIED / YOU ESCAPED / GAME OVER screen of the monastery, Santa's Cove or the Vesper Institute asks to leave
  else if(!MP.hosp&&d.t!=='en'&&d.t!=='hp')return;   // the monastery map reports its position and the Saint's state (progress, jumpscare and lives are handled inside the map)
  else if(d.t==='hp'&&d.s&&typeof d.s==='object'){const j=JSON.stringify(d.s);if(j.length<60000&&j!==MP.hpj){MP.hpj=j;MP.hp=JSON.parse(j);MP.hpDirty=1}}
  else if(d.t==='en'){   // the entity's state, sent only by the host's map; it rides in the host's player node
-  const e=d.s;MP.en=(e&&typeof e==='object'&&typeof e.a==='string'&&e.a.length<24&&isFinite(e.x))?{a:e.a,x:+(+e.x).toFixed(2),z:+e.z||1.6,fc:e.fc<0?-1:1,m:e.m|0,k:e.k|0,ck:String(e.ck||'').slice(0,24),t:+e.t||Date.now()}:null;
+  const e=d.s;MP.en=(e&&typeof e==='object'&&typeof e.a==='string'&&e.a.length<24&&isFinite(e.x))?{a:e.a,x:+(+e.x).toFixed(2),fc:e.fc<0?-1:1,m:e.m|0,k:e.k|0,ck:String(e.ck||'').slice(0,24),t:+e.t||Date.now()}:null;
 }
  else if(d.t==='caught'){try{if(typeof window.onEntityCaught==='function')window.onEntityCaught()}catch(e){}}   // the entity caught THIS player: hook the death screen here
 });
-const hospTint=()=>HOSP_TINT[0];   // own-sheet characters are not tinted
+const hospTint=i=>{const S=SKINS[i]||SKINS[0];return S.k!==0?[0xd8d2c4,S.a||1]:(HOSP_TINT[i]||HOSP_TINT[0])};   // own-sheet characters are not tinted
 function skinSheet(i){   // the skin's sprite sheet with its colour filter baked in, as a PNG data URL
  const S=SKINS[i],im=S&&sprs[S.k];if(!im||!(im.complete&&im.naturalWidth))return null;
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');
@@ -2189,7 +2189,7 @@ function hospSend(){   // the other players, the team split and the team's share
  const F=mpFrame();if(!F||!F.contentWindow)return;
  const me=hospTint(SKIN),live=mpLive();MP.nm=MP.nm||{};live.forEach(x=>{MP.nm[x.id]=String(x.n||'').slice(0,12)});
  const ps=live.filter(x=>x.id!==MP.id&&typeof x.ha==='string'&&x.ha).map(x=>{const t=hospTint(x.k|0);
-  return{id:x.id,n:String(x.n||'?').slice(0,12),a:x.ha,x:(+x.hx||0)/100,z:(+x.hz||0)/100,fc:x.hf<0?-1:1,w:x.hw?1:0,hd:x.hd?1:0,c:t[0],al:t[1],sk:x.k|0}});
+  return{id:x.id,n:String(x.n||'?').slice(0,12),a:x.ha,x:(+x.hx||0)/100,fc:x.hf<0?-1:1,w:x.hw?1:0,hd:x.hd?1:0,c:t[0],al:t[1],sk:x.k|0}});
  hospSkins([SKIN,...ps.map(p=>p.sk)]);
  let ids=MP.room&&MP.room.team?Object.values(MP.room.team).filter(v=>typeof v==='string'):[];   // fixed by the host when the game starts
  if(!ids.length)ids=live.map(x=>x.id).sort();
@@ -2467,7 +2467,7 @@ function mpStream(){
 }
 function mpBody(){
  const pl=MP.playing;
- return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hz:Math.round((MP.hs.z||0)*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon||MP.santa)&&MP.en?{en:MP.en}:{})};
+ return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon||MP.santa)&&MP.en?{en:MP.en}:{})};
 }
 let MPJ='',MPJT=0,MPBUSY=false;
 async function mpFast(){
@@ -2693,7 +2693,16 @@ function mpDraw(dl,g,z,camL,spr,dt){
 
 /* ---- Profile (main menu icon) + multiplayer skins ----
    Skins are only used in multiplayer: they are saved on this device and sent with your presence in a room. */
-const SKINS=[{n:'Lee',k:0,f:''}];   // base character only, 3D characters will replace this
+const SKINS=[
+ {n:'Lee',k:0,f:''},
+ {n:'Daniel',k:1,f:''},
+ {n:'Shadow',k:0,f:'grayscale(1) brightness(.5) contrast(1.2)'},
+ {n:'Ghost',k:0,f:'grayscale(1) brightness(1.5)',a:.65},
+ {n:'Crimson',k:0,f:'sepia(1) saturate(3) hue-rotate(-35deg) brightness(.85)'},
+ {n:'Night Daniel',k:1,f:'grayscale(.6) brightness(.6)'},
+ {n:'Boy 1',k:2,f:''},
+ {n:'Girl 1',k:3,f:''}
+];
 let SKIN=0;   // loaded from storage on first use (ls is defined further down the script)
 function skinInit(){const v=parseInt(ls.get('unseen_skin'),10)||0;SKIN=SKINS[v]?v:0}
 function mpSkinDraw(g,spr,sk,x,y,face,fr,sc,t,local){
@@ -2742,12 +2751,13 @@ const INV_TITLES={acc:'Accessories',avt:'Avatar',lod:'Loadout',shp:'Shop'};
 let invTab=null;
 const invOpen=()=>$('#invx').classList.contains('open');
 function invDrawMain(){const d=()=>{if(!invOpen())return;if(!pfThumb($('#ixp'),SKIN))setTimeout(d,400)};d()}
+function invThumbs(){document.querySelectorAll('#ixrb .ixsc canvas').forEach((cv,i)=>{const d=()=>{if(!cv.isConnected)return;if(!pfThumb(cv,i))setTimeout(d,400)};d()})}
 const invSlots=n=>'<div class="ixg">'+'<i></i>'.repeat(n)+'</div>';
 function invBody(t){
  if(t=='acc')return '<div class="ixs">Accessories</div>'+invSlots(8)+'<div class="ixe">No accessories yet.</div>';
  if(t=='lod')return '<div class="ixs">Weapons</div>'+invSlots(4)+'<div class="ixe">Your loadout is empty.</div>';
  if(t=='shp')return '<div class="ixs">Shop</div><div class="ixe">The shop is coming soon.</div>';
- return '<div class="ixs">Characters</div><div class="ixe">3D characters are coming soon.</div>';
+ return '<div class="ixs">Choose your look</div><div class="ixsk">'+SKINS.map((k,i)=>'<button class="ixsc'+(i==SKIN?' on':'')+'" type="button" data-s="'+i+'" aria-pressed="'+(i==SKIN)+'"><canvas width="126" height="224"></canvas><span>'+mpEsc(k.n)+'</span></button>').join('')+'</div>';
 }
 function invTabSet(t){
  if(t&&t===invTab)t=null;   // tapping the open tab again closes its panel
@@ -2758,6 +2768,14 @@ function invTabSet(t){
  $('#ixrt').textContent=INV_TITLES[t];
  const body=$('#ixrb');body.innerHTML=invBody(t);body.scrollTop=0;
  body.style.animation='none';void body.offsetWidth;body.style.animation='';   // replay the fade-in when switching tabs
+ if(t=='avt'){
+  invThumbs();
+  body.querySelectorAll('.ixsc').forEach(b=>b.onclick=()=>{
+   blip(70,.5,.2);SKIN=+b.dataset.s;ls.set('unseen_skin',String(SKIN));
+   body.querySelectorAll('.ixsc').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+   invDrawMain();
+  });
+ }
  r.classList.add('open');
 }
 function openInventory(){
