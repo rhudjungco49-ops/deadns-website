@@ -2083,7 +2083,7 @@ window.onMirrorInteract=async()=>{
 const MPDB='https://unseenproject-dce80-default-rtdb.asia-southeast1.firebasedatabase.app/unseen_rooms';
 const MPMAX=4,MPLIVE=12000,MPCH='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const MP={on:false,playing:false,code:'',id:Math.random().toString(36).slice(2,10),name:'',room:null,tm:0,fails:0,msg:''};
-const MPMAPS=[{hosp:1,name:'ABANDONED HOSPITAL'},{mon:1,name:'MONASTERY LEGACY'},{santa:1,name:"SANTA'S COVE"},{vesper:1,name:'VESPER INSTITUTE, EAST WING'}];
+const MPMAPS=[{hosp:1,name:'ABANDONED HOSPITAL'},{mon:1,name:'MONASTERY LEGACY'},{santa:1,name:"SANTA'S COVE"}];
 const MPMODES=['CLASSIC','ASYMMETRIC'];   // host-picked game mode: 0 classic (the AI entity), 1 asymmetric (one player is the entity)
 const mpMode=()=>((MP.room&&MP.room.mode)|0)===1?1:0;
 function mpEntId(){if(mpMode()!==1||!MP.room||typeof MP.room.ent!=='string'||!MP.room.ent)return'';const e=MP.room.ent;return mpLive().some(x=>x.id===e)?e:''}   // the player who is the entity (empty in Classic, or if they left)   // multiplayer maps: Abandoned Hospital + Monastery Legacy
@@ -2092,13 +2092,13 @@ const mpMapName=i=>{const m=MPMAPS[i]||MPMAPS[0];return m.name||FLOORS[m.f].cap.
    The map is stored in maps/hospital.html and opened on demand in a full-screen iframe. */
 let HOSP_URL='maps/hospital.html',HOSPF=null;
 const HOSP_TINT=[[0xd8d2c4,1],[0x9fb4d8,1],[0x4e4e52,1],[0xf2f6ff,.65],[0xd0675f,1],[0x6a7690,1],[0xa8b0bc,1],[0xc9a5b0,1]];   // skin -> [tint, opacity] for the 3D map
-const mpFrame=()=>MP.hosp?HOSPF:MP.mon?MONF:MP.santa?SANTAF:MP.vesper?VESPERF:null;   // the iframe of the map being played (hospital or monastery)
+const mpFrame=()=>MP.hosp?HOSPF:MP.mon?MONF:MP.santa?SANTAF:null;   // the iframe of the map being played (hospital or monastery)
 addEventListener('message',e=>{   // from the hospital / monastery map: this player's position (hs) and, hospital only, what this player has found/solved (hp)
  const d=e.data,F=mpFrame();if(!F||e.source!==F.contentWindow||!d)return;
  if(d.t==='hs'){MP.hs={a:String(d.a||'').slice(0,20),n:String(d.n||'').slice(0,40),x:Math.max(0,Math.min(200,+d.x||0)),fc:d.fc<0?-1:1,w:d.w?1:0,hd:d.hd?1:0}}
  else if(d.t==='puz'){if(MP.santa&&Object.prototype.hasOwnProperty.call(SANTA_PUZ,d.k))bellPay(d.k,BELL_PUZZLE,SANTA_PUZ[d.k]);return}
  else if(d.t==='win'){if(MP.santa)bellPay('escape',BELL_ESCAPE,'Escaped Santa\u2019s Cove');if(!MP.xpWon){MP.xpWon=1;try{xpAdd(150,'Escaped!')}catch(x){}}}   // this player got out of the map
- else if(d.t==='leave'){if(MP.mon||MP.santa||MP.vesper){const lb=document.getElementById(MP.mon?'monLeave':MP.santa?'santaLeave':'vesperLeave');if(lb)lb.click()}return}   // the YOU DIED / YOU ESCAPED / GAME OVER screen of the monastery, Santa's Cove or the Vesper Institute asks to leave
+ else if(d.t==='leave'){if(MP.mon||MP.santa){const lb=document.getElementById(MP.mon?'monLeave':'santaLeave');if(lb)lb.click()}return}   // the monastery's YOU DIED screen asks to leave
  else if(!MP.hosp&&d.t!=='en'&&d.t!=='hp')return;   // the monastery map reports its position and the Saint's state (progress, jumpscare and lives are handled inside the map)
  else if(d.t==='hp'&&d.s&&typeof d.s==='object'){const j=JSON.stringify(d.s);if(j.length<60000&&j!==MP.hpj){MP.hpj=j;MP.hp=JSON.parse(j);MP.hpDirty=1}}
  else if(d.t==='en'){   // the entity's state, sent only by the host's map; it rides in the host's player node
@@ -2117,11 +2117,6 @@ function hospSkins(ids){   // send each non-Lee character sheet to the map once
  ids.forEach(i=>{const S=SKINS[i];if(!S||S.k===0||MP.skSent[i])return;const src=skinSheet(i);if(!src)return;MP.skSent[i]=1;
   try{w.postMessage({t:'skin',sk:i,src,cols:WN[S.k]+1,hs:S.k===1?1.05:1},'*')}catch(e){MP.skSent[i]=0}});
 }
-function mpRoundSeed(){   // the same number for everyone in the room and different for every round: room code + the server time of the start press
- const s=String((MP.room&&MP.room.go)||'')+'|'+String(MP.code||'');let h=2166136261;
- for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
- return h>>>0;
-}
 function hospSend(){   // the other players, the team split and the team's shared progress -> the map
  const F=mpFrame();if(!F||!F.contentWindow)return;
  const me=hospTint(SKIN),live=mpLive();MP.nm=MP.nm||{};live.forEach(x=>{MP.nm[x.id]=String(x.n||'').slice(0,12)});
@@ -2131,8 +2126,6 @@ function hospSend(){   // the other players, the team split and the team's share
  let ids=MP.room&&MP.room.team?Object.values(MP.room.team).filter(v=>typeof v==='string'):[];   // fixed by the host when the game starts
  if(!ids.length)ids=live.map(x=>x.id).sort();
  const msg={t:'mp',me:{c:me[0],al:me[1],sk:SKIN},ps,id:MP.id,team:ids.map(id=>({id,n:MP.nm[id]||''})),live:live.map(x=>x.id)};
- if(MP.vesper){msg.seed=mpRoundSeed();   // Vesper Institute: every player builds the same puzzles
-  const g=MP.room&&MP.room.go;if(typeof g==='number'&&isFinite(g))msg.cs=g-(MP.skew||0)+5000+8000}   // ...and watches the opening cutscene at the same moment: end of the 5 s countdown + 8 s to load and tap, on this device's clock
  const eo=live.filter(x=>x.id!==MP.id&&x.en&&typeof x.en==='object').sort((a,b)=>(b.en.t||0)-(a.en.t||0))[0];msg.host=mpIsHost()?1:0;msg.en=eo?eo.en:null;
  const E=mpEntId();if(E){msg.role=E===MP.id?'entity':'survivor';msg.host=E===MP.id?1:0;msg.team=msg.team.filter(t=>t.id!==E)}   // entity mode: that player drives the entity, nobody runs the AI
  const pr=MP.room&&MP.room.pr?Object.entries(MP.room.pr).filter(([id])=>id!==MP.id).map(([,v])=>v):[],pj=JSON.stringify(pr);
@@ -2230,23 +2223,6 @@ function santaMap(){
   const fr=o.querySelector('iframe');fr.onload=()=>{try{fr.focus()}catch(e){}MP.prSent='';MP.skSent={};hospSend()};SANTAF=fr;MP.santa=1;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;MP.prSent='';MP.skSent={};fr.src=SANTA_URL+(muted?'#muted':'');
   try{if(typeof master!=='undefined'&&master)master.gain.value=0;if(typeof mus!=='undefined'&&mus){mus.volume=0;mus.pause()}}catch(x){}   // the map has its own sound: menu music and sfx off
   $('#santaLeave').onclick=()=>{MP.santa=0;MP.hs=null;MP.en=null;SANTAF=null;o.remove();try{if(typeof master!=='undefined'&&master)master.gain.value=muted?0:.6}catch(x){}musOn(.55);res()};
- });
-}
-/* ---- Vesper Institute, East Wing (3D map, multiplayer map list) ----
-   Stored in maps/vesper-institute.html and opened in a full-screen iframe like Santa's Cove. Positions, skins and puzzle progress are shared; no bells or XP yet. */
-const VESPER_URL='maps/vesper-institute.html';let VESPERF=null;
-addEventListener('keydown',e=>{if(!VESPERF||!MP.vesper)return;if(/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))return;try{VESPERF.focus()}catch(x){}});   // keys go to the Vesper Institute map
-function vesperMap(){
- return new Promise(res=>{
-  const o=document.createElement('div');o.id='vesperMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#050606';
-  o.innerHTML='<iframe title="Vesper Institute, East Wing" sandbox="allow-scripts" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050606"></iframe>'
-   +'<div id="vesperHud" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 54px));font:12px/1.5 \'Courier New\',monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000"></div>'
-   +'<button id="vesperLeave" type="button" style="position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 52px);top:max(46px,calc(env(safe-area-inset-top) + 44px));height:44px;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:.08em;color:#cfc9bd;background:rgba(14,12,10,.85);border:1px solid #6d6860;border-radius:4px;padding:0 14px;cursor:pointer">Leave map</button>';
-  document.body.appendChild(o);
-  const fr=o.querySelector('iframe');fr.onload=()=>{try{fr.focus()}catch(e){}MP.prSent='';MP.skSent={};hospSend()};VESPERF=fr;MP.vesper=1;MP.hs=null;MP.hp=null;MP.hpj='';MP.hpDirty=0;fr.src=VESPER_URL;
-  try{if(typeof master!=='undefined'&&master)master.gain.value=0;if(typeof mus!=='undefined'&&mus){mus.volume=0;mus.pause()}}catch(x){}   // the map has its own sound: menu music and sfx off
-  mpHud();
-  $('#vesperLeave').onclick=()=>{MP.vesper=0;MP.hs=null;VESPERF=null;o.remove();try{if(typeof master!=='undefined'&&master)master.gain.value=muted?0:.6}catch(x){}musOn(.55);res()};
  });
 }
 function hospitalMap(){
@@ -2405,13 +2381,13 @@ function mpStream(){
 }
 function mpBody(){
  const pl=MP.playing;
- return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon||MP.santa)&&MP.en?{en:MP.en}:{})};
+ return{n:MP.name,k:SKIN,x:pl?Math.round(H.x):0,f:pl?CURF:0,fc:pl?H.face:1,w:pl&&H.walk?1:0,...((MP.hosp||MP.mon||MP.santa)&&MP.hs?{ha:MP.hs.a,hn:MP.hs.n,hx:Math.round(MP.hs.x*100),hf:MP.hs.fc,hw:MP.hs.w,hd:MP.hs.hd}:{}),...((MP.hosp||MP.mon||MP.santa)&&MP.en?{en:MP.en}:{})};
 }
 let MPJ='',MPJT=0,MPBUSY=false;
 async function mpFast(){
  if(!MP.on||!MP.playing||MPBUSY)return;
  const j=JSON.stringify(mpBody()),now=Date.now();
- if(j===MPJ&&now-MPJT<1500&&!((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hpDirty))return;
+ if(j===MPJ&&now-MPJT<1500&&!((MP.hosp||MP.mon||MP.santa)&&MP.hpDirty))return;
  MPBUSY=true;
  try{await mpPush();MPJ=j;MPJT=Date.now()}catch(e){}
  MPBUSY=false;
@@ -2419,7 +2395,7 @@ async function mpFast(){
 async function mpPush(){
  if(!MP.on)return;
  await mpReq('/'+MP.code+'/p/'+MP.id,'PUT',{...mpBody(),s:{'.sv':'timestamp'}});
- if((MP.hosp||MP.mon||MP.santa||MP.vesper)&&MP.hpDirty&&MP.hp){MP.hpDirty=0;try{await mpReq('/'+MP.code+'/pr/'+MP.id,'PUT',MP.hp)}catch(e){MP.hpDirty=1}}
+ if((MP.hosp||MP.mon||MP.santa)&&MP.hpDirty&&MP.hp){MP.hpDirty=0;try{await mpReq('/'+MP.code+'/pr/'+MP.id,'PUT',MP.hp)}catch(e){MP.hpDirty=1}}
 }
 async function mpEnter(code){
  skinInit();MP.code=code;MP.on=true;MP.playing=false;MP.fails=0;MP.room=null;MP.meta=null;
@@ -2525,8 +2501,7 @@ async function mpStart(){
  if(MP.playing)return;MP.playing=true;MP.xpWon=0;MP.xk=null;try{xpAdd(25,'Joined a game')}catch(e){}clearInterval(MP.pt);MPJ='';MP.pt=setInterval(mpFast,100);
  ls.set('unseen_mp_games',String((parseInt(ls.get('unseen_mp_games'),10)||0)+1));
  $('#modal').classList.remove('open');backTo=null;
- try{if((MPMAPS[(MP.room&&MP.room.map|0)%MPMAPS.length]||{}).vesper)await mpSkew()}catch(e){}   // the Vesper cutscene start time needs the server clock difference, also for someone joining a running game
- const mi=(MP.room&&MP.room.map|0)%MPMAPS.length,run=MPMAPS[mi].hosp?hospitalMap():MPMAPS[mi].mon?monasteryMap():MPMAPS[mi].santa?santaMap():MPMAPS[mi].vesper?vesperMap():hallway(MPMAPS[mi]);   // host-picked map; co-op: Daniel stays out
+ const mi=(MP.room&&MP.room.map|0)%MPMAPS.length,run=MPMAPS[mi].hosp?hospitalMap():MPMAPS[mi].mon?monasteryMap():MPMAPS[mi].santa?santaMap():hallway(MPMAPS[mi]);   // host-picked map; co-op: Daniel stays out
  mpHud();mpChatInit();mpChatSync();   // the room chat opens for everyone once the host starts the game
  await run;
  mpLeave();ready=true;
@@ -2535,7 +2510,7 @@ function mpHud(){
  let h=$('#mpHud');
  if(!h){h=document.createElement('div');h.id='mpHud';h.style.cssText='position:absolute;right:max(14px,env(safe-area-inset-right));top:max(60px,calc(env(safe-area-inset-top) + 52px));z-index:6;font:12px/1.5 "Courier New",monospace;letter-spacing:.1em;color:#8d877c;text-align:right;pointer-events:none';$('#hall').appendChild(h)}
  const l=mpLive();h.innerHTML='ROOM '+MP.code+' &middot; '+l.length+'/'+MPMAX+'<br>'+mpEsc(mpMapName(MP.room&&MP.room.map|0))+(mpMode()?' &middot; ASYMMETRIC MODE':'')+'<br>'+(MP.hosp&&typeof MP.lives==='number'?'LIVES '+'&#9829;'.repeat(Math.max(0,MP.lives))+'&#9825;'.repeat(Math.max(0,HLIVES-MP.lives))+'<br>':'')+l.map(x=>mpEsc(x.n||'?')+(x.id===MP.id?' (you)':'')+(x.hn?' <small style="display:inline;opacity:.7">&middot; '+mpEsc(String(x.hn).slice(0,26))+'</small>':'')).join('<br>');
- hospSend();const oh=$('#hospHud');if(oh)oh.innerHTML=h.innerHTML;const om=$('#monHud');if(om)om.innerHTML=h.innerHTML;const os=$('#santaHud');if(os)os.innerHTML=h.innerHTML;const ov=$('#vesperHud');if(ov)ov.innerHTML=h.innerHTML;
+ hospSend();const oh=$('#hospHud');if(oh)oh.innerHTML=h.innerHTML;const om=$('#monHud');if(om)om.innerHTML=h.innerHTML;const os=$('#santaHud');if(os)os.innerHTML=h.innerHTML;
  mpChatSync();
 }
 /* ---- Room chat (multiplayer) ----
